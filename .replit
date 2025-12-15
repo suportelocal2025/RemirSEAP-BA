@@ -9,6 +9,7 @@ channel = "stable-22_11"
 [deployment]
 run = ["php", "-S", "0.0.0.0:5000", "-t", "public"]
 deploymentTarget = "autoscale"
+build = ["php", "config/setup_database.php"]
 
 [[ports]]
 localPort = 5000
