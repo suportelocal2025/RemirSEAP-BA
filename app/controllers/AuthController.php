@@ -11,7 +11,7 @@ class AuthController {
     }
 
     public function login() {
-        $email = $_POST['email'] ?? '';
+        $email = trim($_POST['email'] ?? '');
         $senha = $_POST['senha'] ?? '';
 
         if (empty($email) || empty($senha)) {
@@ -30,7 +30,25 @@ class AuthController {
         }
 
         setUserSession($user);
-        $this->redirectByPerfil();
+        
+        $perfil = $user['perfil'];
+        switch ($perfil) {
+            case 'administrativo':
+                header('Location: /admin');
+                break;
+            case 'gestor':
+                header('Location: /gestor');
+                break;
+            case 'superintendente':
+                header('Location: /superintendente');
+                break;
+            case 'setor':
+                header('Location: /setor/dashboard');
+                break;
+            default:
+                header('Location: /login');
+        }
+        exit;
     }
 
     public function logout() {
