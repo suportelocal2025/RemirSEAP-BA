@@ -4,6 +4,24 @@ require_once __DIR__ . '/../models/Setor.php';
 require_once __DIR__ . '/../../config/session.php';
 
 class SetorController {
+    public function dashboard() {
+        requireRole('setor');
+        $user = getCurrentUser();
+        $setorId = $user['setor_id'];
+        
+        if (!$setorId) {
+            flash('error', 'Usuário não vinculado a um setor');
+            header('Location: /login');
+            exit;
+        }
+        
+        $formularioModel = new Formulario();
+        $formularios = $formularioModel->findBySetor($setorId);
+        $setorNome = Setor::getSetores()[$setorId] ?? 'Setor';
+        
+        require __DIR__ . '/../views/setor/dashboard.php';
+    }
+
     public function formulario($token) {
         $formularioModel = new Formulario();
         $formulario = $formularioModel->findByToken($token);
@@ -44,7 +62,12 @@ class SetorController {
         ]);
         
         flash('success', 'Formulário salvo com sucesso');
-        header('Location: /setor/' . $token);
+        
+        if (isLoggedIn() && getCurrentUser()['perfil'] === 'setor') {
+            header('Location: /setor/dashboard');
+        } else {
+            header('Location: /setor/' . $token);
+        }
         exit;
     }
 }

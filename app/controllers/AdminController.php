@@ -62,15 +62,14 @@ class AdminController {
             $unidadeModel->update($id, $data);
             if ($data['gestor_id']) {
                 $usuarioModel = new Usuario();
-                $usuarioModel->update($data['gestor_id'], ['unidade_id' => $id] + $usuarioModel->findById($data['gestor_id']));
+                $usuarioModel->updateUnidadeOnly($data['gestor_id'], $id);
             }
             flash('success', 'Unidade atualizada com sucesso');
         } else {
             $novoId = $unidadeModel->create($data);
             if ($data['gestor_id']) {
                 $usuarioModel = new Usuario();
-                $gestor = $usuarioModel->findById($data['gestor_id']);
-                $usuarioModel->update($data['gestor_id'], array_merge($gestor, ['unidade_id' => $novoId]));
+                $usuarioModel->updateUnidadeOnly($data['gestor_id'], $novoId);
             }
             flash('success', 'Unidade criada com sucesso');
         }

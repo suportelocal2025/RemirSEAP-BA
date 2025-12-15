@@ -37,6 +37,12 @@ class Usuario {
         return $stmt->fetchAll();
     }
 
+    public function findBySetor($setorId) {
+        $stmt = $this->db->prepare("SELECT * FROM usuarios WHERE setor_id = ? AND perfil = 'setor' ORDER BY nome");
+        $stmt->execute([$setorId]);
+        return $stmt->fetchAll();
+    }
+
     public function create($data) {
         $stmt = $this->db->prepare("INSERT INTO usuarios (nome, email, senha, perfil, unidade_id, setor_id, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
         $stmt->execute([
@@ -63,6 +69,11 @@ class Usuario {
         $sql = "UPDATE usuarios SET " . implode(', ', $fields) . " WHERE id = ?";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute($values);
+    }
+
+    public function updateUnidadeOnly($id, $unidadeId) {
+        $stmt = $this->db->prepare("UPDATE usuarios SET unidade_id = ? WHERE id = ?");
+        return $stmt->execute([$unidadeId, $id]);
     }
 
     public function delete($id) {

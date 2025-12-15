@@ -29,6 +29,7 @@ $routes = [
         '/superintendente/pdf/{id}' => ['SuperintendenteController', 'gerarPdf'],
         '/superintendente/pdf-lista' => ['SuperintendenteController', 'gerarPdfLista'],
         
+        '/setor/dashboard' => ['SetorController', 'dashboard'],
         '/setor/{token}' => ['SetorController', 'formulario'],
     ],
     'POST' => [

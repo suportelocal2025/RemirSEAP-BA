@@ -54,7 +54,7 @@ class AuthController {
                 header('Location: /superintendente');
                 break;
             case 'setor':
-                header('Location: /setor/' . ($_SESSION['user_setor_id'] ?? ''));
+                header('Location: /setor/dashboard');
                 break;
             default:
                 header('Location: /login');
