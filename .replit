@@ -7,8 +7,8 @@ modules = ["php-8.4"]
 channel = "stable-22_11"
 
 [deployment]
-run = ["php", "-S", "0.0.0.0:8000", "-t", "."]
-deploymentTarget = "cloudrun"
+run = ["php", "-S", "0.0.0.0:5000", "-t", "public"]
+deploymentTarget = "autoscale"
 
 [[ports]]
 localPort = 5000
@@ -37,10 +37,10 @@ args = "SiSRemir-BA"
 name = "SiSRemir-BA"
 author = "agent"
 
+[workflows.workflow.metadata]
+outputType = "webview"
+
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "php -S 0.0.0.0:5000 -t public"
 waitForPort = 5000
-
-[workflows.workflow.metadata]
-outputType = "webview"
