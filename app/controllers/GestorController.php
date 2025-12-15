@@ -1,0 +1,173 @@
+<?php
+require_once __DIR__ . '/../models/Apenado.php';
+require_once __DIR__ . '/../models/ApenadoRemissao.php';
+require_once __DIR__ . '/../models/TipoRemissao.php';
+require_once __DIR__ . '/../models/Formulario.php';
+require_once __DIR__ . '/../models/Unidade.php';
+require_once __DIR__ . '/../../config/session.php';
+
+class GestorController {
+    private $unidadeId;
+
+    public function __construct() {
+        requireRole(['gestor', 'administrativo']);
+        $user = getCurrentUser();
+        $this->unidadeId = $user['unidade_id'];
+    }
+
+    public function index() {
+        header('Location: /gestor/apenados');
+        exit;
+    }
+
+    public function apenados() {
+        $apenadoModel = new Apenado();
+        if ($this->unidadeId) {
+            $apenados = $apenadoModel->findByUnidade($this->unidadeId);
+        } else {
+            $apenados = $apenadoModel->findAll();
+        }
+        $tipos = TipoRemissao::getTipos();
+        $unidadeModel = new Unidade();
+        $unidade = $this->unidadeId ? $unidadeModel->findById($this->unidadeId) : null;
+        require __DIR__ . '/../views/gestor/apenados.php';
+    }
+
+    public function novoApenado() {
+        $apenado = null;
+        $tipos = TipoRemissao::getTipos();
+        $unidadeModel = new Unidade();
+        $unidades = $unidadeModel->findAll();
+        require __DIR__ . '/../views/gestor/apenado_form.php';
+    }
+
+    public function editarApenado($id) {
+        $apenadoModel = new Apenado();
+        $apenado = $apenadoModel->findById($id);
+        if (!$apenado) {
+            flash('error', 'Apenado não encontrado');
+            header('Location: /gestor/apenados');
+            exit;
+        }
+        $tipos = TipoRemissao::getTipos();
+        $unidadeModel = new Unidade();
+        $unidades = $unidadeModel->findAll();
+        require __DIR__ . '/../views/gestor/apenado_form.php';
+    }
+
+    public function detalhesApenado($id) {
+        $apenadoModel = new Apenado();
+        $apenado = $apenadoModel->findById($id);
+        if (!$apenado) {
+            flash('error', 'Apenado não encontrado');
+            header('Location: /gestor/apenados');
+            exit;
+        }
+        $remissaoModel = new ApenadoRemissao();
+        $remissoes = $remissaoModel->findByApenado($id);
+        $totalPorTipo = $remissaoModel->getTotalPorTipo($id);
+        $totalRemido = $remissaoModel->calcularDiasRemidos($id);
+        $formularioModel = new Formulario();
+        $tipos = TipoRemissao::getTipos();
+        
+        foreach ($remissoes as &$remissao) {
+            $remissao['formularios'] = $formularioModel->findByApenadoRemissao($remissao['id']);
+            $status = $formularioModel->getStatusGeral($remissao['id']);
+            $remissao['status_formularios'] = $status;
+        }
+        
+        require __DIR__ . '/../views/gestor/apenado_detalhes.php';
+    }
+
+    public function salvarApenado() {
+        $apenadoModel = new Apenado();
+        $data = [
+            'nome' => $_POST['nome'] ?? '',
+            'matricula' => $_POST['matricula'] ?? '',
+            'data_entrada' => $_POST['data_entrada'] ?? '',
+            'unidade_id' => $_POST['unidade_id'] ?: $this->unidadeId
+        ];
+
+        if (empty($data['nome']) || empty($data['matricula']) || empty($data['data_entrada'])) {
+            flash('error', 'Preencha todos os campos obrigatórios');
+            header('Location: /gestor/apenados');
+            exit;
+        }
+
+        $id = $_POST['id'] ?? null;
+        if ($id) {
+            $apenadoModel->update($id, $data);
+            flash('success', 'Apenado atualizado com sucesso');
+        } else {
+            $apenadoModel->create($data);
+            flash('success', 'Apenado cadastrado com sucesso');
+        }
+
+        header('Location: /gestor/apenados');
+        exit;
+    }
+
+    public function excluirApenado($id) {
+        $apenadoModel = new Apenado();
+        $apenadoModel->delete($id);
+        flash('success', 'Apenado excluído com sucesso');
+        header('Location: /gestor/apenados');
+        exit;
+    }
+
+    public function remissoes($apenadoId) {
+        $apenadoModel = new Apenado();
+        $apenado = $apenadoModel->findById($apenadoId);
+        if (!$apenado) {
+            flash('error', 'Apenado não encontrado');
+            header('Location: /gestor/apenados');
+            exit;
+        }
+        $remissaoModel = new ApenadoRemissao();
+        $remissoes = $remissaoModel->findByApenado($apenadoId);
+        $tipos = TipoRemissao::getTipos();
+        require __DIR__ . '/../views/gestor/remissoes.php';
+    }
+
+    public function salvarRemissao() {
+        $remissaoModel = new ApenadoRemissao();
+        $formularioModel = new Formulario();
+        
+        $data = [
+            'apenado_id' => $_POST['apenado_id'] ?? '',
+            'tipo_remissao_id' => $_POST['tipo_remissao_id'] ?? '',
+            'dias_trabalhados' => $_POST['dias_trabalhados'] ?? 0,
+            'data_inicio' => $_POST['data_inicio'] ?? '',
+            'data_fim' => $_POST['data_fim'] ?? null
+        ];
+
+        if (empty($data['apenado_id']) || empty($data['tipo_remissao_id']) || empty($data['data_inicio'])) {
+            flash('error', 'Preencha todos os campos obrigatórios');
+            header('Location: /gestor/apenados/detalhes/' . $data['apenado_id']);
+            exit;
+        }
+
+        $id = $_POST['id'] ?? null;
+        if ($id) {
+            $remissaoModel->update($id, $data);
+            flash('success', 'Remissão atualizada com sucesso');
+        } else {
+            $novoId = $remissaoModel->create($data);
+            $formularioModel->createAllForRemissao($novoId);
+            flash('success', 'Remissão cadastrada com sucesso. Formulários dos setores foram criados.');
+        }
+
+        header('Location: /gestor/apenados/detalhes/' . $data['apenado_id']);
+        exit;
+    }
+
+    public function excluirRemissao($id) {
+        $remissaoModel = new ApenadoRemissao();
+        $remissao = $remissaoModel->findById($id);
+        $apenadoId = $remissao['apenado_id'];
+        $remissaoModel->delete($id);
+        flash('success', 'Remissão excluída com sucesso');
+        header('Location: /gestor/apenados/detalhes/' . $apenadoId);
+        exit;
+    }
+}

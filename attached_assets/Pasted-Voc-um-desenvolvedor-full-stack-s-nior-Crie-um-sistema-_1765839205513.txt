@@ -1,0 +1,272 @@
+Você é um desenvolvedor full-stack sênior. Crie um sistema web completo em PHP 8+ com MySQL, utilizando PDO, arquitetura organizada (MVC simples), controle de sessão e autenticação segura (hash de senha).
+O sistema será hospedado em um subdomínio da Hostinger, já existe um banco MySQL com usuário e senha, e esses dados devem ser configuráveis em um arquivo .env ou config.php.
+
+🏷️ Nome do Sistema
+
+SiSRemir-BA
+(Sistema de Remissão de Penas – SEAP Bahia)
+
+🎯 Objetivo do Sistema
+
+Controlar e acompanhar processos de remissão de pena de apenados no sistema prisional baiano, com múltiplos tipos de remissão, múltiplos setores envolvidos e níveis distintos de acesso.
+
+🧱 Tecnologias obrigatórias
+
+PHP 8+
+
+MySQL
+
+HTML5 / CSS3 / JavaScript
+
+Bootstrap (ou similar)
+
+PDO para acesso ao banco
+
+Geração de PDF (ex: Dompdf)
+
+Autenticação por sessão
+
+Controle de permissões por perfil
+
+URLs amigáveis (/admin, /gestor, /superintendente)
+
+👥 Perfis de Acesso
+
+Administrativo
+
+Gestor de Unidade
+
+Superintendente
+
+Setores Técnicos (acesso por link com login e senha)
+
+🔐 Autenticação
+
+Login por email + senha
+
+Senhas criptografadas (password_hash)
+
+Controle de sessão
+
+Redirecionamento conforme perfil
+
+🖥️ TELAS DO SISTEMA
+🔹 1. Tela Administrativo (/admin)
+📌 Aba: Unidades Prisionais
+
+Botão + Nova Unidade
+
+Opção de importar unidades via CSV
+
+Campos da Unidade:
+
+Nome da Unidade
+
+Código da Unidade
+
+Cada unidade deve ter 1 Gestor associado
+
+Cadastro do Gestor:
+
+Nome
+
+Email (login)
+
+Senha
+
+📌 Aba: Usuários
+
+Botão + Novo Usuário
+
+Opção de importar usuários via CSV
+
+Campos:
+
+Nome
+
+Email (login)
+
+Senha
+
+Perfil
+
+Unidade Prisional vinculada
+
+🔹 2. Tela Gestor (/gestor)
+📌 Função principal
+
+Gerenciar apenados em processo de remissão de pena da sua unidade.
+
+➕ Botão + Add Apenado
+
+Ao clicar, abrir popup/modal ou select, solicitando o tipo de remissão:
+
+Tipos disponíveis:
+a) Atividade Laborativa Remunerada – Área Livre
+b) Atividade Laborativa Não Remunerada – Área Livre
+c) Atividade Laborativa Não Remunerada – Área Interna
+d) Remissão por Estudo – Área Interna
+e) Remissão por Leitura – Área Interna
+f) Remissão por Artesanato – Área Interna
+
+⚠️ Observação importante:
+
+Cada tipo possui regra própria de cálculo de remissão
+
+Um mesmo apenado pode acumular múltiplos tipos simultaneamente
+(ex: trabalho + estudo + leitura)
+
+📋 Cadastro do Apenado
+
+Campos básicos:
+
+Nome completo
+
+Matrícula / Prontuário
+
+Data de entrada
+
+Unidade Prisional
+
+Tipo(s) de remissão ativos
+
+🔄 Fluxo de Formulários por Setor
+
+Após o cadastro inicial do apenado, o sistema deve gerar links individuais para preenchimento de formulários pelos setores abaixo:
+
+Coordenação de Segurança
+
+Coordenação de Cadastro de Visitas
+
+Coordenação de Registro e Controle
+
+Comissão Disciplinar
+
+Coordenação Psicossocial
+
+Parecer Final da Direção da Unidade Prisional
+
+Regras:
+
+Cada setor possui:
+
+Nome de usuário
+
+Senha própria
+
+Ao acessar o link e autenticar:
+
+O sistema identifica automaticamente o setor
+
+Exibe somente o formulário daquele setor
+
+Cada formulário deve:
+
+Ficar vinculado ao apenado + tipo de remissão
+
+Ter status (pendente / preenchido)
+
+O Gestor acompanha o status geral do processo
+
+🔢 Cálculo da Remissão
+
+Regra padrão:
+
+A cada 3 dias trabalhados → 1 dia de pena abatido
+
+O sistema deve:
+
+Somar automaticamente os dias por tipo
+
+Consolidar total de dias remidos por apenado
+
+Permitir visualização detalhada por tipo
+
+🔹 3. Tela Superintendente (/superintendente)
+📊 Dashboard com Cards
+
+Cards obrigatórios:
+
+Total de Unidades Ativas
+
+Total de Apenados em Remissão (por unidade)
+
+Apenados com mais de 30 dias de remissão
+
+Alertas visuais (cores)
+
+📄 Relatórios
+
+Lista de apenados com ≥ 30 dias remidos
+
+Botão Gerar PDF
+
+PDF contendo:
+
+Dados do apenado
+
+Unidade
+
+Tipos de remissão
+
+Total de dias abatidos
+
+PDF pronto para envio ao Juiz da Vara de Execuções Penais
+
+🗄️ Banco de Dados
+
+Criar:
+
+Script SQL completo
+
+Tabelas normalizadas:
+
+unidades
+
+usuarios
+
+gestores
+
+apenados
+
+tipos_remissao
+
+apenado_remissao
+
+setores
+
+formularios
+
+respostas_formularios
+
+logs
+
+Chaves estrangeiras
+
+Índices
+
+📁 Estrutura do Projeto
+/public
+  /assets
+  /uploads
+/app
+  /controllers
+  /models
+  /views
+/config
+/routes
+/vendor
+
+✅ Requisitos Finais
+
+Código comentado
+
+Interface limpa e funcional
+
+Responsivo
+
+Pronto para produção
+
+Compatível com Hostinger
+
+Fácil manutenção futura

@@ -1,0 +1,71 @@
+<?php
+require_once __DIR__ . '/../../config/database.php';
+
+class Formulario {
+    private $db;
+
+    public function __construct() {
+        $this->db = Database::getInstance()->getConnection();
+    }
+
+    public function findByApenadoRemissao($apenadoRemissaoId) {
+        $stmt = $this->db->prepare("
+            SELECT f.*, s.nome as setor_nome 
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            WHERE f.apenado_remissao_id = ? 
+            ORDER BY s.ordem
+        ");
+        $stmt->execute([$apenadoRemissaoId]);
+        return $stmt->fetchAll();
+    }
+
+    public function findByToken($token) {
+        $stmt = $this->db->prepare("
+            SELECT f.*, s.nome as setor_nome, a.nome as apenado_nome, a.matricula,
+                   ar.tipo_remissao_id, tr.nome as tipo_remissao_nome
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN apenado_remissao ar ON f.apenado_remissao_id = ar.id
+            LEFT JOIN apenados a ON ar.apenado_id = a.id
+            LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+            WHERE f.token = ?
+        ");
+        $stmt->execute([$token]);
+        return $stmt->fetch();
+    }
+
+    public function create($data) {
+        $token = bin2hex(random_bytes(32));
+        $stmt = $this->db->prepare("INSERT INTO formularios (apenado_remissao_id, setor_id, status, token, created_at) VALUES (?, ?, 'pendente', ?, NOW())");
+        $stmt->execute([$data['apenado_remissao_id'], $data['setor_id'], $token]);
+        return $this->db->lastInsertId();
+    }
+
+    public function createAllForRemissao($apenadoRemissaoId) {
+        $setores = Setor::getSetores();
+        foreach ($setores as $setorId => $nome) {
+            $this->create([
+                'apenado_remissao_id' => $apenadoRemissaoId,
+                'setor_id' => $setorId
+            ]);
+        }
+    }
+
+    public function update($id, $data) {
+        $stmt = $this->db->prepare("UPDATE formularios SET parecer = ?, observacoes = ?, status = 'preenchido', preenchido_em = NOW(), preenchido_por = ? WHERE id = ?");
+        return $stmt->execute([$data['parecer'], $data['observacoes'] ?? '', $data['usuario_id'] ?? null, $id]);
+    }
+
+    public function getStatusGeral($apenadoRemissaoId) {
+        $stmt = $this->db->prepare("
+            SELECT 
+                COUNT(*) as total,
+                SUM(CASE WHEN status = 'preenchido' THEN 1 ELSE 0 END) as preenchidos
+            FROM formularios 
+            WHERE apenado_remissao_id = ?
+        ");
+        $stmt->execute([$apenadoRemissaoId]);
+        return $stmt->fetch();
+    }
+}

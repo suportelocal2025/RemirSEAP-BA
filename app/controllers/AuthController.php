@@ -1,0 +1,64 @@
+<?php
+require_once __DIR__ . '/../models/Usuario.php';
+require_once __DIR__ . '/../../config/session.php';
+
+class AuthController {
+    public function loginForm() {
+        if (isLoggedIn()) {
+            $this->redirectByPerfil();
+        }
+        require __DIR__ . '/../views/auth/login.php';
+    }
+
+    public function login() {
+        $email = $_POST['email'] ?? '';
+        $senha = $_POST['senha'] ?? '';
+
+        if (empty($email) || empty($senha)) {
+            flash('error', 'Preencha todos os campos');
+            header('Location: /login');
+            exit;
+        }
+
+        $usuario = new Usuario();
+        $user = $usuario->findByEmail($email);
+
+        if (!$user || !$usuario->verifyPassword($senha, $user['senha'])) {
+            flash('error', 'Email ou senha incorretos');
+            header('Location: /login');
+            exit;
+        }
+
+        setUserSession($user);
+        $this->redirectByPerfil();
+    }
+
+    public function logout() {
+        logout();
+    }
+
+    public function accessDenied() {
+        require __DIR__ . '/../views/auth/access_denied.php';
+    }
+
+    private function redirectByPerfil() {
+        $perfil = $_SESSION['user_perfil'] ?? '';
+        switch ($perfil) {
+            case 'administrativo':
+                header('Location: /admin');
+                break;
+            case 'gestor':
+                header('Location: /gestor');
+                break;
+            case 'superintendente':
+                header('Location: /superintendente');
+                break;
+            case 'setor':
+                header('Location: /setor/' . ($_SESSION['user_setor_id'] ?? ''));
+                break;
+            default:
+                header('Location: /login');
+        }
+        exit;
+    }
+}
