@@ -7,6 +7,7 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/../config/init.php';
 require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../routes/web.php';
 

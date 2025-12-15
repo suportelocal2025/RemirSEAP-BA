@@ -1,0 +1,150 @@
+<?php
+require_once __DIR__ . '/database.php';
+
+function ensureDatabaseReady() {
+    try {
+        $db = Database::getInstance()->getConnection();
+        
+        // Check if usuarios table exists
+        $stmt = $db->query("SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'usuarios')");
+        $tableExists = $stmt->fetchColumn();
+        
+        if (!$tableExists) {
+            // Create all tables
+            createTables($db);
+        }
+        
+        // Check if admin user exists
+        $stmt = $db->prepare("SELECT COUNT(*) FROM usuarios WHERE email = ?");
+        $stmt->execute(['admin@sisremir.ba.gov.br']);
+        $adminExists = $stmt->fetchColumn() > 0;
+        
+        if (!$adminExists) {
+            // Create admin users
+            createAdminUsers($db);
+        }
+    } catch (Exception $e) {
+        error_log("Database init error: " . $e->getMessage());
+    }
+}
+
+function createTables($db) {
+    $sql = "
+    CREATE TABLE IF NOT EXISTS unidades (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(255) NOT NULL,
+        codigo VARCHAR(50) NOT NULL UNIQUE,
+        gestor_id INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS usuarios (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL UNIQUE,
+        senha VARCHAR(255) NOT NULL,
+        perfil VARCHAR(50) NOT NULL CHECK (perfil IN ('administrativo', 'gestor', 'superintendente', 'setor')),
+        unidade_id INTEGER REFERENCES unidades(id) ON DELETE SET NULL,
+        setor_id INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    DO \$\$ BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_gestor') THEN
+            ALTER TABLE unidades ADD CONSTRAINT fk_gestor FOREIGN KEY (gestor_id) REFERENCES usuarios(id) ON DELETE SET NULL;
+        END IF;
+    END \$\$;
+
+    CREATE TABLE IF NOT EXISTS setores (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(255) NOT NULL,
+        ordem INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS tipos_remissao (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(255) NOT NULL,
+        descricao TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS apenados (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(255) NOT NULL,
+        matricula VARCHAR(100) NOT NULL,
+        data_entrada DATE NOT NULL,
+        unidade_id INTEGER REFERENCES unidades(id) ON DELETE SET NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS apenado_remissao (
+        id SERIAL PRIMARY KEY,
+        apenado_id INTEGER NOT NULL REFERENCES apenados(id) ON DELETE CASCADE,
+        tipo_remissao_id INTEGER NOT NULL REFERENCES tipos_remissao(id),
+        dias_trabalhados INTEGER DEFAULT 0,
+        data_inicio DATE NOT NULL,
+        data_fim DATE,
+        token VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS formularios (
+        id SERIAL PRIMARY KEY,
+        apenado_remissao_id INTEGER NOT NULL REFERENCES apenado_remissao(id) ON DELETE CASCADE,
+        setor_id INTEGER NOT NULL,
+        status VARCHAR(50) DEFAULT 'pendente' CHECK (status IN ('pendente', 'preenchido')),
+        parecer VARCHAR(100),
+        observacoes TEXT,
+        token VARCHAR(255) NOT NULL UNIQUE,
+        preenchido_em TIMESTAMP,
+        preenchido_por INTEGER REFERENCES usuarios(id),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_apenados_unidade ON apenados(unidade_id);
+    CREATE INDEX IF NOT EXISTS idx_apenado_remissao_apenado ON apenado_remissao(apenado_id);
+    CREATE INDEX IF NOT EXISTS idx_formularios_remissao ON formularios(apenado_remissao_id);
+    CREATE INDEX IF NOT EXISTS idx_formularios_token ON formularios(token);
+    ";
+    
+    $db->exec($sql);
+    
+    // Insert setores if empty
+    $stmt = $db->query("SELECT COUNT(*) FROM setores");
+    if ($stmt->fetchColumn() == 0) {
+        $db->exec("
+            INSERT INTO setores (id, nome, ordem) VALUES
+            (1, 'Coordenação de Segurança', 1),
+            (2, 'Coordenação de Cadastro de Visitas', 2),
+            (3, 'Coordenação de Registro e Controle', 3),
+            (4, 'Comissão Disciplinar', 4),
+            (5, 'Coordenação Psicossocial', 5),
+            (6, 'Parecer Final da Direção da Unidade Prisional', 6)
+        ");
+    }
+    
+    // Insert tipos_remissao if empty
+    $stmt = $db->query("SELECT COUNT(*) FROM tipos_remissao");
+    if ($stmt->fetchColumn() == 0) {
+        $db->exec("
+            INSERT INTO tipos_remissao (id, nome, descricao) VALUES
+            (1, 'Atividade Laborativa Remunerada – Área Livre', 'Trabalho remunerado em área externa'),
+            (2, 'Atividade Laborativa Não Remunerada – Área Livre', 'Trabalho voluntário em área externa'),
+            (3, 'Atividade Laborativa Não Remunerada – Área Interna', 'Trabalho voluntário interno'),
+            (4, 'Remissão por Estudo – Área Interna', 'Atividades educacionais'),
+            (5, 'Remissão por Leitura – Área Interna', 'Programa de leitura'),
+            (6, 'Remissão por Artesanato – Área Interna', 'Atividades de artesanato')
+        ");
+    }
+}
+
+function createAdminUsers($db) {
+    $adminHash = password_hash('admin123', PASSWORD_DEFAULT);
+    $superHash = password_hash('super123', PASSWORD_DEFAULT);
+    
+    $stmt = $db->prepare("INSERT INTO usuarios (nome, email, senha, perfil) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING");
+    $stmt->execute(['Administrador', 'admin@sisremir.ba.gov.br', $adminHash, 'administrativo']);
+    $stmt->execute(['Superintendente', 'super@sisremir.ba.gov.br', $superHash, 'superintendente']);
+}
+
+// Run on every request
+ensureDatabaseReady();
