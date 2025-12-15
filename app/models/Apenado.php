@@ -48,12 +48,19 @@ class Apenado {
     public function findComRemissaoMaior30() {
         $stmt = $this->db->query("
             SELECT a.*, u.nome as unidade_nome,
-            (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
-            (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_remidos
+            COALESCE(sub.total_dias_trabalhados, 0) as total_dias_trabalhados,
+            COALESCE(sub.total_dias_remidos, 0) as total_dias_remidos
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
-            HAVING (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) >= 30
-            ORDER BY total_dias_remidos DESC
+            LEFT JOIN (
+                SELECT apenado_id, 
+                       SUM(dias_trabalhados) as total_dias_trabalhados,
+                       SUM(FLOOR(dias_trabalhados / 3)) as total_dias_remidos
+                FROM apenado_remissao 
+                GROUP BY apenado_id
+            ) sub ON sub.apenado_id = a.id
+            WHERE COALESCE(sub.total_dias_remidos, 0) >= 30
+            ORDER BY sub.total_dias_remidos DESC
         ");
         return $stmt->fetchAll();
     }
@@ -88,11 +95,15 @@ class Apenado {
     public function countComRemissaoMaior30() {
         $stmt = $this->db->query("
             SELECT COUNT(*) as total FROM (
-                SELECT a.id,
-                (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_remidos
+                SELECT a.id
                 FROM apenados a 
-                HAVING (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) >= 30
-            ) as sub
+                LEFT JOIN (
+                    SELECT apenado_id, SUM(FLOOR(dias_trabalhados / 3)) as total_dias_remidos
+                    FROM apenado_remissao 
+                    GROUP BY apenado_id
+                ) sub ON sub.apenado_id = a.id
+                WHERE COALESCE(sub.total_dias_remidos, 0) >= 30
+            ) as counted
         ");
         return $stmt->fetch()['total'];
     }
