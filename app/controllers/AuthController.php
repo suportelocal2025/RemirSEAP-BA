@@ -20,35 +20,41 @@ class AuthController {
             exit;
         }
 
-        $usuario = new Usuario();
-        $user = $usuario->findByEmail($email);
+        try {
+            $usuario = new Usuario();
+            $user = $usuario->findByEmail($email);
 
-        if (!$user || !$usuario->verifyPassword($senha, $user['senha'])) {
-            flash('error', 'Email ou senha incorretos');
+            if (!$user || !$usuario->verifyPassword($senha, $user['senha'])) {
+                flash('error', 'Email ou senha incorretos');
+                header('Location: /login');
+                exit;
+            }
+
+            setUserSession($user);
+            
+            $perfil = $user['perfil'];
+            switch ($perfil) {
+                case 'administrativo':
+                    header('Location: /admin');
+                    break;
+                case 'gestor':
+                    header('Location: /gestor');
+                    break;
+                case 'superintendente':
+                    header('Location: /superintendente');
+                    break;
+                case 'setor':
+                    header('Location: /setor/dashboard');
+                    break;
+                default:
+                    header('Location: /login');
+            }
+            exit;
+        } catch (Exception $e) {
+            flash('error', 'Erro no sistema. Tente novamente.');
             header('Location: /login');
             exit;
         }
-
-        setUserSession($user);
-        
-        $perfil = $user['perfil'];
-        switch ($perfil) {
-            case 'administrativo':
-                header('Location: /admin');
-                break;
-            case 'gestor':
-                header('Location: /gestor');
-                break;
-            case 'superintendente':
-                header('Location: /superintendente');
-                break;
-            case 'setor':
-                header('Location: /setor/dashboard');
-                break;
-            default:
-                header('Location: /login');
-        }
-        exit;
     }
 
     public function logout() {
