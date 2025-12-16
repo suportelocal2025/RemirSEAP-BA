@@ -23,6 +23,8 @@ $routes = [
         '/gestor/apenados/detalhes/{id}' => ['GestorController', 'detalhesApenado'],
         '/gestor/apenados/excluir/{id}' => ['GestorController', 'excluirApenado'],
         '/gestor/remissoes/{id}' => ['GestorController', 'remissoes'],
+        '/gestor/formularios' => ['GestorController', 'formularios'],
+        '/gestor/formularios/ver/{id}' => ['GestorController', 'verFormulario'],
         
         '/superintendente' => ['SuperintendenteController', 'index'],
         '/superintendente/relatorios' => ['SuperintendenteController', 'relatorios'],
@@ -41,8 +43,10 @@ $routes = [
         '/admin/usuarios/importar' => ['AdminController', 'importarUsuarios'],
         
         '/gestor/apenados/salvar' => ['GestorController', 'salvarApenado'],
+        '/gestor/apenados/salvar-rapido' => ['GestorController', 'salvarApenadoRapido'],
         '/gestor/remissoes/salvar' => ['GestorController', 'salvarRemissao'],
         '/gestor/remissoes/excluir/{id}' => ['GestorController', 'excluirRemissao'],
+        '/gestor/formularios/credenciais' => ['GestorController', 'salvarCredenciais'],
         
         '/setor/salvar' => ['SetorController', 'salvarFormulario'],
     ]

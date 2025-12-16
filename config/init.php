@@ -71,7 +71,7 @@ function createTables($db) {
         id SERIAL PRIMARY KEY,
         nome VARCHAR(255) NOT NULL,
         matricula VARCHAR(100) NOT NULL,
-        data_entrada DATE NOT NULL,
+        data_entrada DATE,
         unidade_id INTEGER REFERENCES unidades(id) ON DELETE SET NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
@@ -95,6 +95,8 @@ function createTables($db) {
         parecer VARCHAR(100),
         observacoes TEXT,
         token VARCHAR(255) NOT NULL UNIQUE,
+        acesso_usuario VARCHAR(100),
+        acesso_senha VARCHAR(100),
         preenchido_em TIMESTAMP,
         preenchido_por INTEGER REFERENCES usuarios(id),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

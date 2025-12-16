@@ -4,6 +4,7 @@ require_once __DIR__ . '/../models/ApenadoRemissao.php';
 require_once __DIR__ . '/../models/TipoRemissao.php';
 require_once __DIR__ . '/../models/Formulario.php';
 require_once __DIR__ . '/../models/Unidade.php';
+require_once __DIR__ . '/../models/Setor.php';
 require_once __DIR__ . '/../../config/session.php';
 
 class GestorController {
@@ -31,6 +32,54 @@ class GestorController {
         $unidadeModel = new Unidade();
         $unidade = $this->unidadeId ? $unidadeModel->findById($this->unidadeId) : null;
         require __DIR__ . '/../views/gestor/apenados.php';
+    }
+
+    public function formularios() {
+        $formularioModel = new Formulario();
+        $unidadeModel = new Unidade();
+        $unidade = $this->unidadeId ? $unidadeModel->findById($this->unidadeId) : null;
+        
+        $filtroSetor = $_GET['setor'] ?? null;
+        $filtroStatus = $_GET['status'] ?? null;
+        
+        if ($this->unidadeId) {
+            $formularios = $formularioModel->findByUnidade($this->unidadeId, $filtroSetor, $filtroStatus);
+        } else {
+            $formularios = $formularioModel->findAll($filtroSetor, $filtroStatus);
+        }
+        
+        $setores = Setor::getSetores();
+        $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'];
+        
+        require __DIR__ . '/../views/gestor/formularios.php';
+    }
+
+    public function salvarCredenciais() {
+        $formularioModel = new Formulario();
+        $id = $_POST['formulario_id'] ?? null;
+        $usuario = $_POST['acesso_usuario'] ?? '';
+        $senha = $_POST['acesso_senha'] ?? '';
+        
+        if ($id && $usuario && $senha) {
+            $formularioModel->updateCredenciais($id, $usuario, $senha);
+            flash('success', 'Credenciais atualizadas com sucesso');
+        } else {
+            flash('error', 'Preencha todos os campos');
+        }
+        
+        header('Location: /gestor/formularios');
+        exit;
+    }
+
+    public function verFormulario($id) {
+        $formularioModel = new Formulario();
+        $formulario = $formularioModel->findById($id);
+        if (!$formulario) {
+            flash('error', 'Formulário não encontrado');
+            header('Location: /gestor/formularios');
+            exit;
+        }
+        require __DIR__ . '/../views/gestor/formulario_ver.php';
     }
 
     public function novoApenado() {
@@ -79,17 +128,37 @@ class GestorController {
         require __DIR__ . '/../views/gestor/apenado_detalhes.php';
     }
 
+    public function salvarApenadoRapido() {
+        $apenadoModel = new Apenado();
+        $data = [
+            'nome' => $_POST['nome'] ?? '',
+            'matricula' => $_POST['matricula'] ?? '',
+            'unidade_id' => $_POST['unidade_id'] ?? $this->unidadeId
+        ];
+
+        if (empty($data['nome']) || empty($data['matricula'])) {
+            flash('error', 'Preencha nome e matrícula');
+            header('Location: /gestor/apenados');
+            exit;
+        }
+
+        $apenadoModel->createSimple($data);
+        flash('success', 'Apenado cadastrado com sucesso');
+        header('Location: /gestor/apenados');
+        exit;
+    }
+
     public function salvarApenado() {
         $apenadoModel = new Apenado();
         $data = [
             'nome' => $_POST['nome'] ?? '',
             'matricula' => $_POST['matricula'] ?? '',
-            'data_entrada' => $_POST['data_entrada'] ?? '',
+            'data_entrada' => $_POST['data_entrada'] ?: null,
             'unidade_id' => $_POST['unidade_id'] ?: $this->unidadeId
         ];
 
-        if (empty($data['nome']) || empty($data['matricula']) || empty($data['data_entrada'])) {
-            flash('error', 'Preencha todos os campos obrigatórios');
+        if (empty($data['nome']) || empty($data['matricula'])) {
+            flash('error', 'Preencha nome e matrícula');
             header('Location: /gestor/apenados');
             exit;
         }

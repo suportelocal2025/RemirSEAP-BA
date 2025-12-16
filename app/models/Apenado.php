@@ -67,7 +67,13 @@ class Apenado {
 
     public function create($data) {
         $stmt = $this->db->prepare("INSERT INTO apenados (nome, matricula, data_entrada, unidade_id, created_at) VALUES (?, ?, ?, ?, NOW())");
-        $stmt->execute([$data['nome'], $data['matricula'], $data['data_entrada'], $data['unidade_id']]);
+        $stmt->execute([$data['nome'], $data['matricula'], $data['data_entrada'] ?? null, $data['unidade_id']]);
+        return $this->db->lastInsertId();
+    }
+
+    public function createSimple($data) {
+        $stmt = $this->db->prepare("INSERT INTO apenados (nome, matricula, unidade_id, created_at) VALUES (?, ?, ?, NOW())");
+        $stmt->execute([$data['nome'], $data['matricula'], $data['unidade_id']]);
         return $this->db->lastInsertId();
     }
 

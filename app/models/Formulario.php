@@ -52,6 +52,85 @@ class Formulario {
         return $stmt->fetchAll();
     }
 
+    public function findByUnidade($unidadeId, $filtroSetor = null, $filtroStatus = null) {
+        $sql = "
+            SELECT f.*, s.nome as setor_nome, a.nome as apenado_nome, a.matricula,
+                   ar.tipo_remissao_id, tr.nome as tipo_remissao_nome, u.nome as unidade_nome
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN apenado_remissao ar ON f.apenado_remissao_id = ar.id
+            LEFT JOIN apenados a ON ar.apenado_id = a.id
+            LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+            LEFT JOIN unidades u ON a.unidade_id = u.id
+            WHERE a.unidade_id = ?
+        ";
+        $params = [$unidadeId];
+        
+        if ($filtroSetor) {
+            $sql .= " AND f.setor_id = ?";
+            $params[] = $filtroSetor;
+        }
+        if ($filtroStatus) {
+            $sql .= " AND f.status = ?";
+            $params[] = $filtroStatus;
+        }
+        
+        $sql .= " ORDER BY f.status ASC, a.nome, s.ordem";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function findAll($filtroSetor = null, $filtroStatus = null) {
+        $sql = "
+            SELECT f.*, s.nome as setor_nome, a.nome as apenado_nome, a.matricula,
+                   ar.tipo_remissao_id, tr.nome as tipo_remissao_nome, u.nome as unidade_nome
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN apenado_remissao ar ON f.apenado_remissao_id = ar.id
+            LEFT JOIN apenados a ON ar.apenado_id = a.id
+            LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+            LEFT JOIN unidades u ON a.unidade_id = u.id
+            WHERE 1=1
+        ";
+        $params = [];
+        
+        if ($filtroSetor) {
+            $sql .= " AND f.setor_id = ?";
+            $params[] = $filtroSetor;
+        }
+        if ($filtroStatus) {
+            $sql .= " AND f.status = ?";
+            $params[] = $filtroStatus;
+        }
+        
+        $sql .= " ORDER BY f.status ASC, a.nome, s.ordem";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function findById($id) {
+        $stmt = $this->db->prepare("
+            SELECT f.*, s.nome as setor_nome, a.nome as apenado_nome, a.matricula,
+                   ar.tipo_remissao_id, tr.nome as tipo_remissao_nome, u.nome as unidade_nome
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN apenado_remissao ar ON f.apenado_remissao_id = ar.id
+            LEFT JOIN apenados a ON ar.apenado_id = a.id
+            LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+            LEFT JOIN unidades u ON a.unidade_id = u.id
+            WHERE f.id = ?
+        ");
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+
+    public function updateCredenciais($id, $usuario, $senha) {
+        $stmt = $this->db->prepare("UPDATE formularios SET acesso_usuario = ?, acesso_senha = ? WHERE id = ?");
+        return $stmt->execute([$usuario, $senha, $id]);
+    }
+
     public function create($data) {
         $token = bin2hex(random_bytes(32));
         $stmt = $this->db->prepare("INSERT INTO formularios (apenado_remissao_id, setor_id, status, token, created_at) VALUES (?, ?, 'pendente', ?, NOW())");
