@@ -70,6 +70,11 @@ Sistema web completo para controle e acompanhamento de processos de remissão de
 - [x] Relatórios com geração de PDF
 - [x] Importação via CSV
 - [x] Interface responsiva
+- [x] Campos configuráveis por setor (Admin > Formulários)
+- [x] Logs de preenchimento com auditoria completa (Admin > Logs)
+- [x] Linha do tempo visual de aprovação por setor (Gestor)
+- [x] Validação server-side de campos obrigatórios
+- [x] Atribuição automática do usuário que preencheu o formulário
 
 ## Banco de Dados
 Tabelas: unidades, usuarios, setores, tipos_remissao, apenados, apenado_remissao, formularios
