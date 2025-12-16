@@ -130,10 +130,11 @@ class GestorController {
 
     public function salvarApenadoRapido() {
         $apenadoModel = new Apenado();
+        $unidadeId = !empty($_POST['unidade_id']) ? $_POST['unidade_id'] : $this->unidadeId;
         $data = [
             'nome' => $_POST['nome'] ?? '',
             'matricula' => $_POST['matricula'] ?? '',
-            'unidade_id' => $_POST['unidade_id'] ?? $this->unidadeId
+            'unidade_id' => $unidadeId ?: null
         ];
 
         if (empty($data['nome']) || empty($data['matricula'])) {
@@ -142,8 +143,12 @@ class GestorController {
             exit;
         }
 
-        $apenadoModel->createSimple($data);
-        flash('success', 'Apenado cadastrado com sucesso');
+        try {
+            $apenadoModel->createSimple($data);
+            flash('success', 'Apenado cadastrado com sucesso');
+        } catch (Exception $e) {
+            flash('error', 'Erro ao cadastrar apenado: ' . $e->getMessage());
+        }
         header('Location: /gestor/apenados');
         exit;
     }
