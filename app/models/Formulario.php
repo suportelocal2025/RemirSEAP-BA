@@ -10,9 +10,10 @@ class Formulario {
 
     public function findByApenadoRemissao($apenadoRemissaoId) {
         $stmt = $this->db->prepare("
-            SELECT f.*, s.nome as setor_nome 
+            SELECT f.*, s.nome as setor_nome, u.nome as usuario_nome
             FROM formularios f 
             LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN usuarios u ON f.preenchido_por = u.id
             WHERE f.apenado_remissao_id = ? 
             ORDER BY s.ordem
         ");
@@ -163,5 +164,38 @@ class Formulario {
         ");
         $stmt->execute([$apenadoRemissaoId]);
         return $stmt->fetch();
+    }
+
+    public function getLogsPreenchimento() {
+        $stmt = $this->db->query("
+            SELECT f.*, s.nome as setor_nome, a.nome as apenado_nome, a.matricula,
+                   u.nome as usuario_nome, u.email as usuario_email,
+                   un.nome as unidade_nome,
+                   ar.tipo_remissao_id, tr.nome as tipo_remissao_nome
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN apenado_remissao ar ON f.apenado_remissao_id = ar.id
+            LEFT JOIN apenados a ON ar.apenado_id = a.id
+            LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+            LEFT JOIN unidades un ON a.unidade_id = un.id
+            LEFT JOIN usuarios u ON f.preenchido_por = u.id
+            WHERE f.status = 'preenchido'
+            ORDER BY f.preenchido_em DESC
+        ");
+        return $stmt->fetchAll();
+    }
+
+    public function getTimelineByRemissao($apenadoRemissaoId) {
+        $stmt = $this->db->prepare("
+            SELECT f.*, s.nome as setor_nome, s.ordem as setor_ordem,
+                   u.nome as usuario_nome
+            FROM formularios f 
+            LEFT JOIN setores s ON f.setor_id = s.id 
+            LEFT JOIN usuarios u ON f.preenchido_por = u.id
+            WHERE f.apenado_remissao_id = ?
+            ORDER BY s.ordem
+        ");
+        $stmt->execute([$apenadoRemissaoId]);
+        return $stmt->fetchAll();
     }
 }

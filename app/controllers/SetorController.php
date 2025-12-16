@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../models/Formulario.php';
 require_once __DIR__ . '/../models/Setor.php';
+require_once __DIR__ . '/../models/SetorCampo.php';
+require_once __DIR__ . '/../models/FormularioResposta.php';
 require_once __DIR__ . '/../../config/session.php';
 
 class SetorController {
@@ -32,6 +34,16 @@ class SetorController {
             exit;
         }
         
+        $setorCampoModel = new SetorCampo();
+        $camposConfigurados = $setorCampoModel->findBySetor($formulario['setor_id']);
+        
+        $respostaModel = new FormularioResposta();
+        $respostas = $respostaModel->findByFormulario($formulario['id']);
+        $respostasMap = [];
+        foreach ($respostas as $r) {
+            $respostasMap[$r['campo_id']] = $r['valor'];
+        }
+        
         require __DIR__ . '/../views/setor/formulario.php';
     }
 
@@ -55,10 +67,35 @@ class SetorController {
             exit;
         }
         
+        $setorCampoModel = new SetorCampo();
+        $camposConfigurados = $setorCampoModel->findBySetor($formulario['setor_id']);
+        $camposData = $_POST['campos'] ?? [];
+        
+        foreach ($camposConfigurados as $campo) {
+            if ($campo['obrigatorio']) {
+                $valor = $camposData[$campo['id']] ?? '';
+                if (empty(trim($valor))) {
+                    flash('error', 'O campo "' . $campo['nome'] . '" é obrigatório');
+                    header('Location: /setor/' . $token);
+                    exit;
+                }
+            }
+        }
+        
+        $respostaModel = new FormularioResposta();
+        foreach ($camposData as $campoId => $valor) {
+            $respostaModel->save($formulario['id'], $campoId, $valor);
+        }
+        
+        $usuarioId = null;
+        if (isLoggedIn()) {
+            $usuarioId = $_SESSION['user_id'] ?? null;
+        }
+        
         $formularioModel->update($formulario['id'], [
             'parecer' => $parecer,
             'observacoes' => $observacoes,
-            'usuario_id' => $_SESSION['user_id'] ?? null
+            'usuario_id' => $usuarioId
         ]);
         
         flash('success', 'Formulário salvo com sucesso');

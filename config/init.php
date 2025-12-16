@@ -102,10 +102,32 @@ function createTables($db) {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS setor_campos (
+        id SERIAL PRIMARY KEY,
+        setor_id INTEGER NOT NULL,
+        nome VARCHAR(255) NOT NULL,
+        tipo VARCHAR(50) NOT NULL DEFAULT 'text',
+        obrigatorio BOOLEAN DEFAULT false,
+        ordem INTEGER DEFAULT 0,
+        opcoes TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS formulario_respostas (
+        id SERIAL PRIMARY KEY,
+        formulario_id INTEGER NOT NULL REFERENCES formularios(id) ON DELETE CASCADE,
+        campo_id INTEGER NOT NULL REFERENCES setor_campos(id) ON DELETE CASCADE,
+        valor TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(formulario_id, campo_id)
+    );
+
     CREATE INDEX IF NOT EXISTS idx_apenados_unidade ON apenados(unidade_id);
     CREATE INDEX IF NOT EXISTS idx_apenado_remissao_apenado ON apenado_remissao(apenado_id);
     CREATE INDEX IF NOT EXISTS idx_formularios_remissao ON formularios(apenado_remissao_id);
     CREATE INDEX IF NOT EXISTS idx_formularios_token ON formularios(token);
+    CREATE INDEX IF NOT EXISTS idx_setor_campos_setor ON setor_campos(setor_id);
+    CREATE INDEX IF NOT EXISTS idx_formulario_respostas_formulario ON formulario_respostas(formulario_id);
     ";
     
     $db->exec($sql);

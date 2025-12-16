@@ -19,6 +19,12 @@
     <li class="nav-item">
         <a class="nav-link active" href="/admin/usuarios"><i class="bi bi-people"></i> Usuários</a>
     </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/admin/formularios"><i class="bi bi-ui-checks"></i> Formulários</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="/admin/logs"><i class="bi bi-journal-text"></i> Logs</a>
+    </li>
 </ul>
 
 <div class="card">

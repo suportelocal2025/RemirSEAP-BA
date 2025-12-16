@@ -15,6 +15,9 @@ $routes = [
         '/admin/usuarios/novo' => ['AdminController', 'novoUsuario'],
         '/admin/usuarios/editar/{id}' => ['AdminController', 'editarUsuario'],
         '/admin/usuarios/excluir/{id}' => ['AdminController', 'excluirUsuario'],
+        '/admin/formularios' => ['AdminController', 'formularios'],
+        '/admin/formularios/campo/excluir/{id}' => ['AdminController', 'excluirCampo'],
+        '/admin/logs' => ['AdminController', 'logs'],
         
         '/gestor' => ['GestorController', 'index'],
         '/gestor/apenados' => ['GestorController', 'apenados'],
@@ -41,6 +44,7 @@ $routes = [
         '/admin/unidades/importar' => ['AdminController', 'importarUnidades'],
         '/admin/usuarios/salvar' => ['AdminController', 'salvarUsuario'],
         '/admin/usuarios/importar' => ['AdminController', 'importarUsuarios'],
+        '/admin/formularios/campo/salvar' => ['AdminController', 'salvarCampo'],
         
         '/gestor/apenados/salvar' => ['GestorController', 'salvarApenado'],
         '/gestor/apenados/salvar-rapido' => ['GestorController', 'salvarApenadoRapido'],

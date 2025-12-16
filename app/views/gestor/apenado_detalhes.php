@@ -39,7 +39,7 @@
         <div class="card text-center bg-primary text-white">
             <div class="card-body">
                 <h5>Data Entrada</h5>
-                <h4><?= date('d/m/Y', strtotime($apenado['data_entrada'])) ?></h4>
+                <h4><?= $apenado['data_entrada'] ? date('d/m/Y', strtotime($apenado['data_entrada'])) : 'N/A' ?></h4>
             </div>
         </div>
     </div>
@@ -121,32 +121,102 @@
                             </div>
                         </div>
                         
-                        <h6><i class="bi bi-file-text"></i> Formulários dos Setores</h6>
-                        <table class="table table-sm">
-                            <thead>
-                                <tr><th>Setor</th><th>Status</th><th>Link</th></tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($remissao['formularios'] as $form): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($form['setor_nome']) ?></td>
-                                    <td>
-                                        <?php if ($form['status'] === 'preenchido'): ?>
-                                        <span class="badge bg-success"><i class="bi bi-check"></i> Preenchido</span>
+                        <h6><i class="bi bi-diagram-3"></i> Linha do Tempo - Aprovação dos Setores</h6>
+                        
+                        <!-- Timeline Visual -->
+                        <div class="timeline-container my-4">
+                            <div class="d-flex align-items-center justify-content-between position-relative">
+                                <div class="timeline-line"></div>
+                                <?php 
+                                $totalSetores = count($remissao['formularios']);
+                                foreach ($remissao['formularios'] as $idx => $form): 
+                                    $isPreenchido = $form['status'] === 'preenchido';
+                                    $isParecer = isset($form['parecer']);
+                                ?>
+                                <div class="timeline-item text-center" style="z-index: 1;">
+                                    <div class="timeline-point <?= $isPreenchido ? ($form['parecer'] == 'favoravel' ? 'bg-success' : 'bg-danger') : 'bg-secondary' ?>">
+                                        <?php if ($isPreenchido): ?>
+                                        <i class="bi bi-check-lg text-white"></i>
                                         <?php else: ?>
-                                        <span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Pendente</span>
+                                        <span class="text-white"><?= $idx + 1 ?></span>
                                         <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <button class="btn btn-sm btn-outline-secondary" 
-                                                onclick="copyLink('<?= APP_URL ?>/setor/<?= $form['token'] ?>')">
-                                            <i class="bi bi-link"></i> Copiar Link
-                                        </button>
-                                    </td>
-                                </tr>
+                                    </div>
+                                    <div class="timeline-content mt-2">
+                                        <small class="fw-bold d-block" style="max-width: 120px; margin: 0 auto;">
+                                            <?= htmlspecialchars($form['setor_nome']) ?>
+                                        </small>
+                                        <?php if ($isPreenchido): ?>
+                                        <small class="text-muted d-block">
+                                            <?= date('d/m H:i', strtotime($form['preenchido_em'])) ?>
+                                        </small>
+                                        <small class="text-muted d-block">
+                                            <?= htmlspecialchars($form['usuario_nome'] ?? 'Externo') ?>
+                                        </small>
+                                        <span class="badge <?= $form['parecer'] == 'favoravel' ? 'bg-success' : 'bg-danger' ?> mt-1">
+                                            <?= $form['parecer'] == 'favoravel' ? 'Favorável' : 'Não Favorável' ?>
+                                        </span>
+                                        <?php else: ?>
+                                        <span class="badge bg-warning text-dark mt-1">Pendente</span>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
                                 <?php endforeach; ?>
-                            </tbody>
-                        </table>
+                            </div>
+                        </div>
+                        
+                        <style>
+                        .timeline-container {
+                            padding: 20px 10px;
+                            overflow-x: auto;
+                        }
+                        .timeline-line {
+                            position: absolute;
+                            top: 20px;
+                            left: 40px;
+                            right: 40px;
+                            height: 4px;
+                            background: linear-gradient(to right, #28a745, #ffc107, #6c757d);
+                            border-radius: 2px;
+                        }
+                        .timeline-item {
+                            flex: 1;
+                            min-width: 100px;
+                        }
+                        .timeline-point {
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            margin: 0 auto;
+                            font-weight: bold;
+                            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                        }
+                        </style>
+                        
+                        <hr>
+                        <h6><i class="bi bi-link-45deg"></i> Links para Preenchimento</h6>
+                        <div class="row">
+                            <?php foreach ($remissao['formularios'] as $form): ?>
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center justify-content-between p-2 border rounded">
+                                    <div>
+                                        <small class="fw-bold"><?= htmlspecialchars($form['setor_nome']) ?></small>
+                                        <?php if ($form['status'] === 'preenchido'): ?>
+                                        <span class="badge bg-success ms-2"><i class="bi bi-check"></i></span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if ($form['status'] !== 'preenchido'): ?>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="copyLink('/setor/<?= $form['token'] ?>')">
+                                        <i class="bi bi-link"></i> Link
+                                    </button>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
                 </div>
             </div>

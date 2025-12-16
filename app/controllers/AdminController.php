@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../models/Usuario.php';
 require_once __DIR__ . '/../models/Unidade.php';
 require_once __DIR__ . '/../models/Setor.php';
+require_once __DIR__ . '/../models/SetorCampo.php';
+require_once __DIR__ . '/../models/Formulario.php';
 require_once __DIR__ . '/../../config/session.php';
 
 class AdminController {
@@ -220,5 +222,59 @@ class AdminController {
         flash('success', "$count usuários importados com sucesso");
         header('Location: /admin/usuarios');
         exit;
+    }
+
+    public function formularios() {
+        $setorCampoModel = new SetorCampo();
+        $setores = Setor::getSetores();
+        $camposPorSetor = $setorCampoModel->getAllGroupedBySetor();
+        $tiposCampo = SetorCampo::getTiposCampo();
+        $activeTab = 'formularios';
+        require __DIR__ . '/../views/admin/formularios.php';
+    }
+
+    public function salvarCampo() {
+        $setorCampoModel = new SetorCampo();
+        $data = [
+            'setor_id' => $_POST['setor_id'] ?? '',
+            'nome' => $_POST['nome'] ?? '',
+            'tipo' => $_POST['tipo'] ?? 'text',
+            'obrigatorio' => isset($_POST['obrigatorio']),
+            'ordem' => $_POST['ordem'] ?? 0,
+            'opcoes' => $_POST['opcoes'] ?? null
+        ];
+
+        if (empty($data['setor_id']) || empty($data['nome'])) {
+            flash('error', 'Preencha todos os campos obrigatórios');
+            header('Location: /admin/formularios');
+            exit;
+        }
+
+        $id = $_POST['id'] ?? null;
+        if ($id) {
+            $setorCampoModel->update($id, $data);
+            flash('success', 'Campo atualizado com sucesso');
+        } else {
+            $setorCampoModel->create($data);
+            flash('success', 'Campo criado com sucesso');
+        }
+
+        header('Location: /admin/formularios');
+        exit;
+    }
+
+    public function excluirCampo($id) {
+        $setorCampoModel = new SetorCampo();
+        $setorCampoModel->delete($id);
+        flash('success', 'Campo excluído com sucesso');
+        header('Location: /admin/formularios');
+        exit;
+    }
+
+    public function logs() {
+        $formularioModel = new Formulario();
+        $logs = $formularioModel->getLogsPreenchimento();
+        $activeTab = 'logs';
+        require __DIR__ . '/../views/admin/logs.php';
     }
 }
