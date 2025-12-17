@@ -144,6 +144,10 @@ function createTables($db) {
     CREATE INDEX IF NOT EXISTS idx_formularios_token ON formularios(token);
     CREATE INDEX IF NOT EXISTS idx_setor_campos_setor ON setor_campos(setor_id);
     CREATE INDEX IF NOT EXISTS idx_formulario_respostas_formulario ON formulario_respostas(formulario_id);
+    
+    -- Migrations for existing databases
+    ALTER TABLE apenados ADD COLUMN IF NOT EXISTS setor_solicitante_id INTEGER;
+    ALTER TABLE apenados ADD COLUMN IF NOT EXISTS status_processo VARCHAR(50) DEFAULT 'aguardando_parecer';
     ";
     
     $db->exec($sql);
