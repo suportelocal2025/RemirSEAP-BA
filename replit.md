@@ -48,7 +48,10 @@ Sistema web completo para controle e acompanhamento de processos de remissão de
 6. Remissão por Artesanato – Área Interna
 
 ## Cálculo de Remissão
-- Regra: **3 dias trabalhados = 1 dia de pena abatido**
+- Regras configuráveis por tipo em Admin > Tipos de Remissão
+- **Trabalho:** Padrão 3 dias trabalhados = 1 dia remido (configurável)
+- **Estudo/Leitura:** Padrão 12 horas = 1 dia remido (configurável)
+- Contagem inicia apenas após parecer favorável do Diretor (Setor 6)
 
 ## Setores Técnicos
 1. Coordenação de Segurança
