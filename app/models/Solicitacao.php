@@ -68,8 +68,8 @@ class Solicitacao {
     
     public function verificarCredenciais($setorId, $usuario, $senha) {
         $stmt = $this->db->prepare("
-            SELECT id FROM formularios 
-            WHERE setor_id = ? AND acesso_usuario = ? AND acesso_senha = ?
+            SELECT id FROM setor_credenciais 
+            WHERE setor_id = ? AND usuario = ? AND senha = ?
             LIMIT 1
         ");
         $stmt->execute([$setorId, $usuario, $senha]);
@@ -78,12 +78,31 @@ class Solicitacao {
     
     public function getCredenciaisSetor($setorId) {
         $stmt = $this->db->prepare("
-            SELECT acesso_usuario, acesso_senha FROM formularios 
-            WHERE setor_id = ? AND acesso_usuario IS NOT NULL AND acesso_usuario != ''
+            SELECT usuario, senha FROM setor_credenciais 
+            WHERE setor_id = ?
             LIMIT 1
         ");
         $stmt->execute([$setorId]);
         return $stmt->fetch();
+    }
+    
+    public function salvarCredenciaisSetor($setorId, $usuario, $senha) {
+        $stmt = $this->db->prepare("
+            INSERT INTO setor_credenciais (setor_id, usuario, senha, updated_at) 
+            VALUES (?, ?, ?, NOW())
+            ON CONFLICT (setor_id) DO UPDATE SET usuario = ?, senha = ?, updated_at = NOW()
+        ");
+        return $stmt->execute([$setorId, $usuario, $senha, $usuario, $senha]);
+    }
+    
+    public function getTodasCredenciais() {
+        $stmt = $this->db->query("
+            SELECT sc.*, s.nome as setor_nome 
+            FROM setor_credenciais sc 
+            LEFT JOIN setores s ON sc.setor_id = s.id
+            ORDER BY s.ordem
+        ");
+        return $stmt->fetchAll();
     }
     
     public function getLogs() {

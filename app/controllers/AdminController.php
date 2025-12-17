@@ -4,6 +4,7 @@ require_once __DIR__ . '/../models/Unidade.php';
 require_once __DIR__ . '/../models/Setor.php';
 require_once __DIR__ . '/../models/SetorCampo.php';
 require_once __DIR__ . '/../models/Formulario.php';
+require_once __DIR__ . '/../models/Solicitacao.php';
 require_once __DIR__ . '/../../config/session.php';
 
 class AdminController {
@@ -226,11 +227,39 @@ class AdminController {
 
     public function formularios() {
         $setorCampoModel = new SetorCampo();
+        $solicitacaoModel = new Solicitacao();
         $setores = Setor::getSetores();
         $camposPorSetor = $setorCampoModel->getAllGroupedBySetor();
         $tiposCampo = SetorCampo::getTiposCampo();
+        
+        $credenciaisPorSetor = [];
+        foreach ($setores as $setorId => $setorNome) {
+            $cred = $solicitacaoModel->getCredenciaisSetor($setorId);
+            if ($cred) {
+                $credenciaisPorSetor[$setorId] = $cred;
+            }
+        }
+        
         $activeTab = 'formularios';
         require __DIR__ . '/../views/admin/formularios.php';
+    }
+    
+    public function salvarCredenciaisSetor() {
+        $solicitacaoModel = new Solicitacao();
+        $setorId = $_POST['setor_id'] ?? null;
+        $usuario = $_POST['usuario'] ?? '';
+        $senha = $_POST['senha'] ?? '';
+        
+        if (empty($setorId) || empty($usuario) || empty($senha)) {
+            flash('error', 'Preencha todos os campos');
+            header('Location: /admin/formularios');
+            exit;
+        }
+        
+        $solicitacaoModel->salvarCredenciaisSetor($setorId, $usuario, $senha);
+        flash('success', 'Credenciais do setor salvas com sucesso');
+        header('Location: /admin/formularios');
+        exit;
     }
 
     public function salvarCampo() {

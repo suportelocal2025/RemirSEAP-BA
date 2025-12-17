@@ -35,11 +35,22 @@
     <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
             <i class="bi bi-building"></i> <?= htmlspecialchars($setorNome) ?>
+            <?php if (!empty($credenciaisPorSetor[$setorId])): ?>
+            <span class="badge bg-success ms-2"><i class="bi bi-person-check"></i> Usuário vinculado</span>
+            <?php else: ?>
+            <span class="badge bg-warning text-dark ms-2"><i class="bi bi-person-x"></i> Sem usuário</span>
+            <?php endif; ?>
         </h5>
-        <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#novoCampoModal" 
-                onclick="setSetorId(<?= $setorId ?>)">
-            <i class="bi bi-plus-lg"></i> Adicionar Campo
-        </button>
+        <div>
+            <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#credenciaisModal" 
+                    onclick="setCredenciaisSetor(<?= $setorId ?>, '<?= htmlspecialchars($credenciaisPorSetor[$setorId]['usuario'] ?? '') ?>')">
+                <i class="bi bi-key"></i> Credenciais
+            </button>
+            <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#novoCampoModal" 
+                    onclick="setSetorId(<?= $setorId ?>)">
+                <i class="bi bi-plus-lg"></i> Adicionar Campo
+            </button>
+        </div>
     </div>
     <div class="card-body">
         <?php if (empty($camposPorSetor[$setorId])): ?>
@@ -148,6 +159,43 @@
     </div>
 </div>
 
+<!-- Modal Credenciais do Setor -->
+<div class="modal fade" id="credenciaisModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-key"></i> Credenciais do Setor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="/admin/formularios/credenciais/salvar">
+                <input type="hidden" name="setor_id" id="credSetorId">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        Defina o usuário e senha que o setor usará para autenticar ao dar parecer nas solicitações.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Usuário *</label>
+                        <input type="text" name="usuario" id="credUsuario" class="form-control" required
+                               placeholder="Ex: coord.seguranca">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Senha *</label>
+                        <input type="text" name="senha" id="credSenha" class="form-control" required
+                               placeholder="Defina uma senha">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i> Salvar Credenciais
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 function setSetorId(setorId) {
     document.getElementById('campoSetorId').value = setorId;
@@ -159,6 +207,12 @@ function setSetorId(setorId) {
     document.getElementById('campoObrigatorio').checked = false;
     document.getElementById('modalTitle').textContent = 'Novo Campo';
     toggleOpcoes();
+}
+
+function setCredenciaisSetor(setorId, usuario) {
+    document.getElementById('credSetorId').value = setorId;
+    document.getElementById('credUsuario').value = usuario;
+    document.getElementById('credSenha').value = '';
 }
 
 function editarCampo(campo) {

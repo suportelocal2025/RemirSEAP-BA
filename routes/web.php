@@ -46,6 +46,7 @@ $routes = [
         '/admin/usuarios/salvar' => ['AdminController', 'salvarUsuario'],
         '/admin/usuarios/importar' => ['AdminController', 'importarUsuarios'],
         '/admin/formularios/campo/salvar' => ['AdminController', 'salvarCampo'],
+        '/admin/formularios/credenciais/salvar' => ['AdminController', 'salvarCredenciaisSetor'],
         
         '/gestor/apenados/salvar' => ['GestorController', 'salvarApenado'],
         '/gestor/apenados/salvar-rapido' => ['GestorController', 'salvarApenadoRapido'],

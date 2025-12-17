@@ -137,6 +137,15 @@ function createTables($db) {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
     
+    CREATE TABLE IF NOT EXISTS setor_credenciais (
+        id SERIAL PRIMARY KEY,
+        setor_id INTEGER NOT NULL UNIQUE,
+        usuario VARCHAR(100) NOT NULL,
+        senha VARCHAR(100) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    
     CREATE INDEX IF NOT EXISTS idx_apenados_unidade ON apenados(unidade_id);
     CREATE INDEX IF NOT EXISTS idx_solicitacoes_apenado ON solicitacoes(apenado_id);
     CREATE INDEX IF NOT EXISTS idx_apenado_remissao_apenado ON apenado_remissao(apenado_id);
