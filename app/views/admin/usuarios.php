@@ -23,6 +23,9 @@
         <a class="nav-link" href="/admin/formularios"><i class="bi bi-ui-checks"></i> Formulários</a>
     </li>
     <li class="nav-item">
+        <a class="nav-link" href="/admin/tipos-remissao"><i class="bi bi-calculator"></i> Tipos de Remissão</a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link" href="/admin/logs"><i class="bi bi-journal-text"></i> Logs</a>
     </li>
 </ul>

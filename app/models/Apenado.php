@@ -12,7 +12,10 @@ class Apenado {
         $stmt = $this->db->query("
             SELECT a.*, u.nome as unidade_nome, s.nome as setor_solicitante_nome, sol.token as solicitacao_token, sol.status as solicitacao_status,
             (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
-            (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_remidos
+            (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / COALESCE(tr.dias_por_remissao, 3))), 0) 
+             FROM apenado_remissao ar 
+             LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+             WHERE ar.apenado_id = a.id) as total_dias_remidos
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
             LEFT JOIN setores s ON a.setor_solicitante_id = s.id
@@ -26,7 +29,10 @@ class Apenado {
         $stmt = $this->db->prepare("
             SELECT a.*, u.nome as unidade_nome, s.nome as setor_solicitante_nome, sol.token as solicitacao_token, sol.status as solicitacao_status,
             (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
-            (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_remidos
+            (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / COALESCE(tr.dias_por_remissao, 3))), 0) 
+             FROM apenado_remissao ar 
+             LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+             WHERE ar.apenado_id = a.id) as total_dias_remidos
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
             LEFT JOIN setores s ON a.setor_solicitante_id = s.id
@@ -57,11 +63,12 @@ class Apenado {
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
             LEFT JOIN (
-                SELECT apenado_id, 
-                       SUM(dias_trabalhados) as total_dias_trabalhados,
-                       SUM(FLOOR(dias_trabalhados / 3)) as total_dias_remidos
-                FROM apenado_remissao 
-                GROUP BY apenado_id
+                SELECT ar.apenado_id, 
+                       SUM(ar.dias_trabalhados) as total_dias_trabalhados,
+                       SUM(FLOOR(ar.dias_trabalhados / COALESCE(tr.dias_por_remissao, 3))) as total_dias_remidos
+                FROM apenado_remissao ar
+                LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
+                GROUP BY ar.apenado_id
             ) sub ON sub.apenado_id = a.id
             WHERE COALESCE(sub.total_dias_remidos, 0) >= 30
             ORDER BY sub.total_dias_remidos DESC

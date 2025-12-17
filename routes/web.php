@@ -17,6 +17,7 @@ $routes = [
         '/admin/usuarios/excluir/{id}' => ['AdminController', 'excluirUsuario'],
         '/admin/formularios' => ['AdminController', 'formularios'],
         '/admin/formularios/campo/excluir/{id}' => ['AdminController', 'excluirCampo'],
+        '/admin/tipos-remissao' => ['AdminController', 'tiposRemissao'],
         '/admin/logs' => ['AdminController', 'logs'],
         
         '/gestor' => ['GestorController', 'index'],
@@ -47,10 +48,12 @@ $routes = [
         '/admin/usuarios/importar' => ['AdminController', 'importarUsuarios'],
         '/admin/formularios/campo/salvar' => ['AdminController', 'salvarCampo'],
         '/admin/formularios/credenciais/salvar' => ['AdminController', 'salvarCredenciaisSetor'],
+        '/admin/tipos-remissao/salvar' => ['AdminController', 'salvarTipoRemissao'],
         
         '/gestor/apenados/salvar' => ['GestorController', 'salvarApenado'],
         '/gestor/apenados/salvar-rapido' => ['GestorController', 'salvarApenadoRapido'],
         '/gestor/remissoes/salvar' => ['GestorController', 'salvarRemissao'],
+        '/gestor/remissoes/atualizar-dias' => ['GestorController', 'atualizarDiasTrabalhados'],
         '/gestor/remissoes/excluir/{id}' => ['GestorController', 'excluirRemissao'],
         '/gestor/formularios/credenciais' => ['GestorController', 'salvarCredenciais'],
         

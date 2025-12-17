@@ -100,6 +100,12 @@ class SetorController {
             'usuario_id' => $usuarioId
         ]);
         
+        if ($formulario['setor_id'] == 6 && strtolower($parecer) === 'favoravel') {
+            require_once __DIR__ . '/../models/ApenadoRemissao.php';
+            $remissaoModel = new ApenadoRemissao();
+            $remissaoModel->iniciarContagem($formulario['apenado_remissao_id']);
+        }
+        
         flash('success', 'Formulário salvo com sucesso');
         
         if (isLoggedIn() && getCurrentUser()['perfil'] === 'setor') {

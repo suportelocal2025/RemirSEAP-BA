@@ -306,4 +306,29 @@ class AdminController {
         $activeTab = 'logs';
         require __DIR__ . '/../views/admin/logs.php';
     }
+
+    public function tiposRemissao() {
+        require_once __DIR__ . '/../models/TipoRemissao.php';
+        $tipoModel = new TipoRemissaoModel();
+        $tipos = $tipoModel->findAll();
+        $activeTab = 'tipos';
+        require __DIR__ . '/../views/admin/tipos_remissao.php';
+    }
+
+    public function salvarTipoRemissao() {
+        require_once __DIR__ . '/../models/TipoRemissao.php';
+        $tipoModel = new TipoRemissaoModel();
+        
+        $id = $_POST['id'] ?? null;
+        $diasPorRemissao = (int)($_POST['dias_por_remissao'] ?? 3);
+        $tipoCalculo = $_POST['tipo_calculo'] ?? 'trabalho';
+        
+        if ($id) {
+            $tipoModel->updateCalculo($id, $diasPorRemissao, $tipoCalculo);
+            flash('success', 'Regra de cálculo atualizada com sucesso');
+        }
+        
+        header('Location: /admin/tipos-remissao');
+        exit;
+    }
 }

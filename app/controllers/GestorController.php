@@ -222,19 +222,22 @@ class GestorController {
         $remissaoModel = new ApenadoRemissao();
         $formularioModel = new Formulario();
         
-        $data = [
-            'apenado_id' => $_POST['apenado_id'] ?? '',
-            'tipo_remissao_id' => $_POST['tipo_remissao_id'] ?? '',
-            'dias_trabalhados' => $_POST['dias_trabalhados'] ?? 0,
-            'data_inicio' => $_POST['data_inicio'] ?? '',
-            'data_fim' => $_POST['data_fim'] ?? null
-        ];
+        $apenadoId = $_POST['apenado_id'] ?? '';
+        $tipoRemissaoId = $_POST['tipo_remissao_id'] ?? '';
 
-        if (empty($data['apenado_id']) || empty($data['tipo_remissao_id']) || empty($data['data_inicio'])) {
-            flash('error', 'Preencha todos os campos obrigatórios');
-            header('Location: /gestor/apenados/detalhes/' . $data['apenado_id']);
+        if (empty($apenadoId) || empty($tipoRemissaoId)) {
+            flash('error', 'Selecione o tipo de remissão');
+            header('Location: /gestor/apenados/detalhes/' . $apenadoId);
             exit;
         }
+
+        $data = [
+            'apenado_id' => $apenadoId,
+            'tipo_remissao_id' => $tipoRemissaoId,
+            'dias_trabalhados' => 0,
+            'data_inicio' => null,
+            'data_fim' => null
+        ];
 
         $id = $_POST['id'] ?? null;
         if ($id) {
@@ -243,10 +246,29 @@ class GestorController {
         } else {
             $novoId = $remissaoModel->create($data);
             $formularioModel->createAllForRemissao($novoId);
-            flash('success', 'Remissão cadastrada com sucesso. Formulários dos setores foram criados.');
+            flash('success', 'Processo de remissão iniciado. Aguardando parecer favorável do Diretor para iniciar contagem.');
         }
 
-        header('Location: /gestor/apenados/detalhes/' . $data['apenado_id']);
+        header('Location: /gestor/apenados/detalhes/' . $apenadoId);
+        exit;
+    }
+
+    public function atualizarDiasTrabalhados() {
+        $remissaoId = $_POST['remissao_id'] ?? null;
+        $apenadoId = $_POST['apenado_id'] ?? null;
+        $diasTrabalhados = (int)($_POST['dias_trabalhados'] ?? 0);
+        
+        if (!$remissaoId || !$apenadoId) {
+            flash('error', 'Dados inválidos');
+            header('Location: /gestor/apenados');
+            exit;
+        }
+        
+        $remissaoModel = new ApenadoRemissao();
+        $remissaoModel->atualizarDiasTrabalhados($remissaoId, $diasTrabalhados);
+        flash('success', 'Dias atualizados com sucesso');
+        
+        header('Location: /gestor/apenados/detalhes/' . $apenadoId);
         exit;
     }
 

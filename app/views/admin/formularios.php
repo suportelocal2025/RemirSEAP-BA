@@ -19,6 +19,11 @@
         </a>
     </li>
     <li class="nav-item">
+        <a class="nav-link <?= $activeTab == 'tipos' ? 'active' : '' ?>" href="/admin/tipos-remissao">
+            <i class="bi bi-calculator"></i> Tipos de Remissão
+        </a>
+    </li>
+    <li class="nav-item">
         <a class="nav-link <?= $activeTab == 'logs' ? 'active' : '' ?>" href="/admin/logs">
             <i class="bi bi-journal-text"></i> Logs
         </a>

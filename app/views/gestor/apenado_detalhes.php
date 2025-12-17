@@ -89,11 +89,21 @@
                         <span class="me-3">
                             <span class="badge bg-primary"><?= htmlspecialchars($remissao['tipo_nome']) ?></span>
                         </span>
+                        <?php if ($remissao['data_inicio']): ?>
                         <span class="text-muted me-3">
                             Início: <?= date('d/m/Y', strtotime($remissao['data_inicio'])) ?>
                         </span>
-                        <span class="badge bg-info"><?= $remissao['dias_trabalhados'] ?> dias trabalhados</span>
-                        <span class="badge bg-success ms-2"><?= floor($remissao['dias_trabalhados'] / 3) ?> dias remidos</span>
+                        <?php 
+                        $isEstudo = ($remissao['tipo_calculo'] ?? 'trabalho') === 'estudo';
+                        $unidade = $isEstudo ? 'horas' : 'dias';
+                        $divisor = $remissao['dias_por_remissao'] ?? 3;
+                        $diasRemidos = floor($remissao['dias_trabalhados'] / $divisor);
+                        ?>
+                        <span class="badge bg-info"><?= $remissao['dias_trabalhados'] ?> <?= $unidade ?></span>
+                        <span class="badge bg-success ms-2"><?= $diasRemidos ?> remidos</span>
+                        <?php else: ?>
+                        <span class="badge bg-warning text-dark me-3">Aguardando aprovação do Diretor</span>
+                        <?php endif; ?>
                         <?php 
                         $status = $remissao['status_formularios'];
                         $preenchidos = $status['preenchidos'] ?? 0;
@@ -106,12 +116,29 @@
                 </h2>
                 <div id="remissao<?= $remissao['id'] ?>" class="accordion-collapse collapse <?= $i == 0 ? 'show' : '' ?>">
                     <div class="accordion-body">
+                        <?php if ($remissao['data_inicio']): ?>
                         <div class="row mb-3">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <strong>Data Início:</strong> <?= date('d/m/Y', strtotime($remissao['data_inicio'])) ?><br>
                                 <strong>Data Fim:</strong> <?= $remissao['data_fim'] ? date('d/m/Y', strtotime($remissao['data_fim'])) : 'Em andamento' ?>
                             </div>
-                            <div class="col-md-6 text-end">
+                            <div class="col-md-4">
+                                <form method="POST" action="/gestor/remissoes/atualizar-dias" class="d-flex align-items-end gap-2">
+                                    <input type="hidden" name="remissao_id" value="<?= $remissao['id'] ?>">
+                                    <input type="hidden" name="apenado_id" value="<?= $apenado['id'] ?>">
+                                    <div>
+                                        <label class="form-label small mb-1">
+                                            <?= ($remissao['tipo_calculo'] ?? 'trabalho') === 'estudo' ? 'Horas de Estudo' : 'Dias Trabalhados' ?>
+                                        </label>
+                                        <input type="number" name="dias_trabalhados" class="form-control form-control-sm" 
+                                               value="<?= $remissao['dias_trabalhados'] ?>" min="0" style="width: 100px;">
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-save"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="col-md-4 text-end">
                                 <form method="POST" action="/gestor/remissoes/excluir/<?= $remissao['id'] ?>" class="d-inline">
                                     <button type="submit" class="btn btn-sm btn-outline-danger" 
                                             onclick="return confirm('Excluir esta remissão?')">
@@ -120,6 +147,20 @@
                                 </form>
                             </div>
                         </div>
+                        <?php else: ?>
+                        <div class="alert alert-warning mb-3">
+                            <i class="bi bi-hourglass-split"></i>
+                            <strong>Processo aguardando aprovação.</strong> A contagem de dias iniciará após o parecer favorável do Diretor da Unidade (Setor 6).
+                        </div>
+                        <div class="text-end mb-3">
+                            <form method="POST" action="/gestor/remissoes/excluir/<?= $remissao['id'] ?>" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                        onclick="return confirm('Excluir esta remissão?')">
+                                    <i class="bi bi-trash"></i> Excluir
+                                </button>
+                            </form>
+                        </div>
+                        <?php endif; ?>
                         
                         <h6><i class="bi bi-diagram-3"></i> Linha do Tempo - Aprovação dos Setores</h6>
                         
@@ -236,6 +277,10 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        A contagem de dias iniciará a partir do parecer favorável do Diretor da Unidade.
+                    </div>
                     <div class="mb-3">
                         <label class="form-label">Tipo de Remissão *</label>
                         <select name="tipo_remissao_id" class="form-select" required>
@@ -245,25 +290,10 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Data Início *</label>
-                            <input type="date" name="data_inicio" class="form-control" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Data Fim</label>
-                            <input type="date" name="data_fim" class="form-control">
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Dias Trabalhados</label>
-                        <input type="number" name="dias_trabalhados" class="form-control" value="0" min="0">
-                        <small class="text-muted">A cada 3 dias trabalhados = 1 dia de pena abatido</small>
-                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Salvar</button>
+                    <button type="submit" class="btn btn-primary">Iniciar Processo</button>
                 </div>
             </form>
         </div>

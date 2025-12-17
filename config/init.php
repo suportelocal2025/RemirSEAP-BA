@@ -64,7 +64,9 @@ function createTables($db) {
     CREATE TABLE IF NOT EXISTS tipos_remissao (
         id SERIAL PRIMARY KEY,
         nome VARCHAR(255) NOT NULL,
-        descricao TEXT
+        descricao TEXT,
+        dias_por_remissao INTEGER DEFAULT 3,
+        tipo_calculo VARCHAR(50) DEFAULT 'trabalho'
     );
 
     CREATE TABLE IF NOT EXISTS apenados (
@@ -83,7 +85,7 @@ function createTables($db) {
         apenado_id INTEGER NOT NULL REFERENCES apenados(id) ON DELETE CASCADE,
         tipo_remissao_id INTEGER NOT NULL REFERENCES tipos_remissao(id),
         dias_trabalhados INTEGER DEFAULT 0,
-        data_inicio DATE NOT NULL,
+        data_inicio DATE,
         data_fim DATE,
         token VARCHAR(255),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -157,6 +159,9 @@ function createTables($db) {
     -- Migrations for existing databases
     ALTER TABLE apenados ADD COLUMN IF NOT EXISTS setor_solicitante_id INTEGER;
     ALTER TABLE apenados ADD COLUMN IF NOT EXISTS status_processo VARCHAR(50) DEFAULT 'aguardando_parecer';
+    ALTER TABLE tipos_remissao ADD COLUMN IF NOT EXISTS dias_por_remissao INTEGER DEFAULT 3;
+    ALTER TABLE tipos_remissao ADD COLUMN IF NOT EXISTS tipo_calculo VARCHAR(50) DEFAULT 'trabalho';
+    ALTER TABLE apenado_remissao ALTER COLUMN data_inicio DROP NOT NULL;
     ";
     
     $db->exec($sql);
@@ -179,13 +184,13 @@ function createTables($db) {
     $stmt = $db->query("SELECT COUNT(*) FROM tipos_remissao");
     if ($stmt->fetchColumn() == 0) {
         $db->exec("
-            INSERT INTO tipos_remissao (id, nome, descricao) VALUES
-            (1, 'Atividade Laborativa Remunerada – Área Livre', 'Trabalho remunerado em área externa'),
-            (2, 'Atividade Laborativa Não Remunerada – Área Livre', 'Trabalho voluntário em área externa'),
-            (3, 'Atividade Laborativa Não Remunerada – Área Interna', 'Trabalho voluntário interno'),
-            (4, 'Remissão por Estudo – Área Interna', 'Atividades educacionais'),
-            (5, 'Remissão por Leitura – Área Interna', 'Programa de leitura'),
-            (6, 'Remissão por Artesanato – Área Interna', 'Atividades de artesanato')
+            INSERT INTO tipos_remissao (id, nome, descricao, dias_por_remissao, tipo_calculo) VALUES
+            (1, 'Atividade Laborativa Remunerada – Área Livre', 'Trabalho remunerado em área externa', 3, 'trabalho'),
+            (2, 'Atividade Laborativa Não Remunerada – Área Livre', 'Trabalho voluntário em área externa', 3, 'trabalho'),
+            (3, 'Atividade Laborativa Não Remunerada – Área Interna', 'Trabalho voluntário interno', 3, 'trabalho'),
+            (4, 'Remissão por Estudo – Área Interna', 'Atividades educacionais', 12, 'estudo'),
+            (5, 'Remissão por Leitura – Área Interna', 'Programa de leitura', 12, 'estudo'),
+            (6, 'Remissão por Artesanato – Área Interna', 'Atividades de artesanato', 3, 'trabalho')
         ");
     }
     
