@@ -36,7 +36,7 @@
                     <tr>
                         <th>Matrícula</th>
                         <th>Nome</th>
-                        <th>Data Entrada</th>
+                        <th>Status</th>
                         <th>Dias Trabalhados</th>
                         <th>Dias Remidos</th>
                         <th>Unidade</th>
@@ -47,11 +47,37 @@
                     <?php if (empty($apenados)): ?>
                     <tr><td colspan="7" class="text-center text-muted">Nenhum apenado cadastrado</td></tr>
                     <?php else: ?>
-                    <?php foreach ($apenados as $apenado): ?>
+                    <?php 
+                    $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'];
+                    foreach ($apenados as $apenado): ?>
                     <tr>
                         <td><span class="badge bg-secondary"><?= htmlspecialchars($apenado['matricula']) ?></span></td>
                         <td><?= htmlspecialchars($apenado['nome']) ?></td>
-                        <td><?= $apenado['data_entrada'] ? date('d/m/Y', strtotime($apenado['data_entrada'])) : '-' ?></td>
+                        <td>
+                            <?php if (!empty($apenado['solicitacao_token'])): ?>
+                                <?php if ($apenado['solicitacao_status'] === 'pendente'): ?>
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-hourglass-split"></i> Aguardando Parecer
+                                </span>
+                                <br><small class="text-muted"><?= htmlspecialchars($apenado['setor_solicitante_nome'] ?? '') ?></small>
+                                <br>
+                                <button type="button" class="btn btn-xs btn-outline-primary mt-1" 
+                                        onclick="copiarLink('<?= $baseUrl ?>/solicitacao/<?= $apenado['solicitacao_token'] ?>')">
+                                    <i class="bi bi-clipboard"></i> Copiar Link
+                                </button>
+                                <?php elseif ($apenado['solicitacao_status'] === 'favoravel'): ?>
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Em Andamento
+                                </span>
+                                <?php else: ?>
+                                <span class="badge bg-danger">
+                                    <i class="bi bi-x-circle"></i> Não Favorável
+                                </span>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <span class="badge bg-secondary">-</span>
+                            <?php endif; ?>
+                        </td>
                         <td><span class="badge bg-info"><?= $apenado['total_dias_trabalhados'] ?? 0 ?></span></td>
                         <td>
                             <?php 
@@ -94,7 +120,7 @@
                 <div class="modal-body">
                     <div class="alert alert-info">
                         <i class="bi bi-info-circle"></i>
-                        Cadastro inicial simplificado. As demais informações serão preenchidas pelos setores técnicos.
+                        Cadastro inicial. O processo só será iniciado após o setor solicitante dar parecer favorável.
                     </div>
                     
                     <div class="mb-3">
@@ -105,6 +131,19 @@
                     <div class="mb-3">
                         <label class="form-label">Matrícula / Prontuário *</label>
                         <input type="text" name="matricula" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Setor Solicitante *</label>
+                        <select name="setor_solicitante_id" class="form-select" required>
+                            <option value="">Selecione o setor que solicitou</option>
+                            <?php 
+                            $setoresLista = Setor::getSetores();
+                            foreach ($setoresLista as $setorId => $setorNome): ?>
+                            <option value="<?= $setorId ?>"><?= htmlspecialchars($setorNome) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="form-text">O setor selecionado deverá dar parecer favorável para iniciar o processo.</div>
                     </div>
                     
                     <?php if (!$unidade): ?>
@@ -131,5 +170,15 @@
         </div>
     </div>
 </div>
+
+<script>
+function copiarLink(link) {
+    navigator.clipboard.writeText(link).then(function() {
+        alert('Link copiado para a área de transferência!');
+    }).catch(function() {
+        prompt('Copie o link:', link);
+    });
+}
+</script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

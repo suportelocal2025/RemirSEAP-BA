@@ -5,6 +5,7 @@ require_once __DIR__ . '/../models/TipoRemissao.php';
 require_once __DIR__ . '/../models/Formulario.php';
 require_once __DIR__ . '/../models/Unidade.php';
 require_once __DIR__ . '/../models/Setor.php';
+require_once __DIR__ . '/../models/Solicitacao.php';
 require_once __DIR__ . '/../../config/session.php';
 
 class GestorController {
@@ -131,10 +132,14 @@ class GestorController {
     public function salvarApenadoRapido() {
         $apenadoModel = new Apenado();
         $unidadeId = !empty($_POST['unidade_id']) ? $_POST['unidade_id'] : $this->unidadeId;
+        $setorSolicitanteId = !empty($_POST['setor_solicitante_id']) ? $_POST['setor_solicitante_id'] : null;
+        
         $data = [
             'nome' => $_POST['nome'] ?? '',
             'matricula' => $_POST['matricula'] ?? '',
-            'unidade_id' => $unidadeId ?: null
+            'unidade_id' => $unidadeId ?: null,
+            'setor_solicitante_id' => $setorSolicitanteId,
+            'status_processo' => 'aguardando_parecer'
         ];
 
         if (empty($data['nome']) || empty($data['matricula'])) {
@@ -142,10 +147,20 @@ class GestorController {
             header('Location: /gestor/apenados');
             exit;
         }
+        
+        if (empty($data['setor_solicitante_id'])) {
+            flash('error', 'Selecione o setor solicitante');
+            header('Location: /gestor/apenados');
+            exit;
+        }
 
         try {
-            $apenadoModel->createSimple($data);
-            flash('success', 'Apenado cadastrado com sucesso');
+            $apenadoId = $apenadoModel->createSimple($data);
+            
+            $solicitacaoModel = new Solicitacao();
+            $solicitacaoModel->create($apenadoId, $setorSolicitanteId);
+            
+            flash('success', 'Apenado cadastrado. Aguardando parecer do setor solicitante.');
         } catch (Exception $e) {
             flash('error', 'Erro ao cadastrar apenado: ' . $e->getMessage());
         }

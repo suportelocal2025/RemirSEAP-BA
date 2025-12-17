@@ -73,6 +73,8 @@ function createTables($db) {
         matricula VARCHAR(100) NOT NULL,
         data_entrada DATE,
         unidade_id INTEGER REFERENCES unidades(id) ON DELETE SET NULL,
+        setor_solicitante_id INTEGER,
+        status_processo VARCHAR(50) DEFAULT 'aguardando_parecer' CHECK (status_processo IN ('aguardando_parecer', 'em_andamento', 'concluido')),
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -122,7 +124,21 @@ function createTables($db) {
         UNIQUE(formulario_id, campo_id)
     );
 
+    CREATE TABLE IF NOT EXISTS solicitacoes (
+        id SERIAL PRIMARY KEY,
+        apenado_id INTEGER NOT NULL REFERENCES apenados(id) ON DELETE CASCADE,
+        setor_id INTEGER NOT NULL,
+        status VARCHAR(50) DEFAULT 'pendente' CHECK (status IN ('pendente', 'favoravel', 'nao_favoravel')),
+        parecer TEXT,
+        observacoes TEXT,
+        token VARCHAR(255) NOT NULL UNIQUE,
+        preenchido_em TIMESTAMP,
+        preenchido_por_usuario VARCHAR(100),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    
     CREATE INDEX IF NOT EXISTS idx_apenados_unidade ON apenados(unidade_id);
+    CREATE INDEX IF NOT EXISTS idx_solicitacoes_apenado ON solicitacoes(apenado_id);
     CREATE INDEX IF NOT EXISTS idx_apenado_remissao_apenado ON apenado_remissao(apenado_id);
     CREATE INDEX IF NOT EXISTS idx_formularios_remissao ON formularios(apenado_remissao_id);
     CREATE INDEX IF NOT EXISTS idx_formularios_token ON formularios(token);

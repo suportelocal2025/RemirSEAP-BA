@@ -10,11 +10,13 @@ class Apenado {
 
     public function findAll() {
         $stmt = $this->db->query("
-            SELECT a.*, u.nome as unidade_nome,
+            SELECT a.*, u.nome as unidade_nome, s.nome as setor_solicitante_nome, sol.token as solicitacao_token, sol.status as solicitacao_status,
             (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
             (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_remidos
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
+            LEFT JOIN setores s ON a.setor_solicitante_id = s.id
+            LEFT JOIN solicitacoes sol ON sol.apenado_id = a.id
             ORDER BY a.nome
         ");
         return $stmt->fetchAll();
@@ -22,11 +24,13 @@ class Apenado {
 
     public function findByUnidade($unidadeId) {
         $stmt = $this->db->prepare("
-            SELECT a.*, u.nome as unidade_nome,
+            SELECT a.*, u.nome as unidade_nome, s.nome as setor_solicitante_nome, sol.token as solicitacao_token, sol.status as solicitacao_status,
             (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
             (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / 3)), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_remidos
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
+            LEFT JOIN setores s ON a.setor_solicitante_id = s.id
+            LEFT JOIN solicitacoes sol ON sol.apenado_id = a.id
             WHERE a.unidade_id = ?
             ORDER BY a.nome
         ");
@@ -72,9 +76,20 @@ class Apenado {
     }
 
     public function createSimple($data) {
-        $stmt = $this->db->prepare("INSERT INTO apenados (nome, matricula, unidade_id, created_at) VALUES (?, ?, ?, NOW())");
-        $stmt->execute([$data['nome'], $data['matricula'], $data['unidade_id']]);
+        $stmt = $this->db->prepare("INSERT INTO apenados (nome, matricula, unidade_id, setor_solicitante_id, status_processo, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
+        $stmt->execute([
+            $data['nome'], 
+            $data['matricula'], 
+            $data['unidade_id'],
+            $data['setor_solicitante_id'] ?? null,
+            $data['status_processo'] ?? 'aguardando_parecer'
+        ]);
         return $this->db->lastInsertId();
+    }
+    
+    public function updateStatusProcesso($id, $status) {
+        $stmt = $this->db->prepare("UPDATE apenados SET status_processo = ? WHERE id = ?");
+        return $stmt->execute([$status, $id]);
     }
 
     public function update($id, $data) {

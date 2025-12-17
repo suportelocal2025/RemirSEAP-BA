@@ -36,6 +36,7 @@ $routes = [
         
         '/setor/dashboard' => ['SetorController', 'dashboard'],
         '/setor/{token}' => ['SetorController', 'formulario'],
+        '/solicitacao/{token}' => ['SetorController', 'solicitacao'],
     ],
     'POST' => [
         '/login' => ['AuthController', 'login'],
@@ -53,6 +54,7 @@ $routes = [
         '/gestor/formularios/credenciais' => ['GestorController', 'salvarCredenciais'],
         
         '/setor/salvar' => ['SetorController', 'salvarFormulario'],
+        '/solicitacao/salvar' => ['SetorController', 'salvarSolicitacao'],
     ]
 ];
 
