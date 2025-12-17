@@ -126,7 +126,7 @@ function createTables($db) {
 
     CREATE TABLE IF NOT EXISTS solicitacoes (
         id SERIAL PRIMARY KEY,
-        apenado_id INTEGER NOT NULL REFERENCES apenados(id) ON DELETE CASCADE,
+        apenado_id INTEGER NOT NULL,
         setor_id INTEGER NOT NULL,
         status VARCHAR(50) DEFAULT 'pendente' CHECK (status IN ('pendente', 'favoravel', 'nao_favoravel')),
         parecer TEXT,
