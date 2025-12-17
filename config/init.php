@@ -159,6 +159,24 @@ function createTables($db) {
             (6, 'Remissão por Artesanato – Área Interna', 'Atividades de artesanato')
         ");
     }
+    
+    // Insert unidades if empty
+    $stmt = $db->query("SELECT COUNT(*) FROM unidades");
+    if ($stmt->fetchColumn() == 0) {
+        $db->exec("
+            INSERT INTO unidades (nome, codigo) VALUES
+            ('Conjunto Penal de Feira de Santana', 'CPFS'),
+            ('Conjunto Penal de Jequié', 'CPJ'),
+            ('Conjunto Penal de Teixeira de Freitas', 'CPTF'),
+            ('Penitenciária Lemos Brito', 'PLB'),
+            ('Cadeia Pública de Salvador', 'CPS'),
+            ('Conjunto Penal de Itabuna', 'CPI'),
+            ('Conjunto Penal de Juazeiro', 'CPJU'),
+            ('Conjunto Penal de Serrinha', 'CPSE'),
+            ('Conjunto Penal de Valença', 'CPV'),
+            ('Conjunto Penal Feminino', 'CPF')
+        ");
+    }
 }
 
 function createAdminUsers($db) {
