@@ -154,7 +154,7 @@ class SetorController {
         }
         
         $credenciais = $solicitacaoModel->getCredenciaisSetor($solicitacao['setor_id']);
-        if (!$credenciais || $credenciais['acesso_usuario'] !== $usuario || $credenciais['acesso_senha'] !== $senha) {
+        if (!$credenciais || $credenciais['usuario'] !== $usuario || $credenciais['senha'] !== $senha) {
             flash('error', 'Usuário ou senha incorretos para este setor');
             header('Location: /solicitacao/' . $token);
             exit;
