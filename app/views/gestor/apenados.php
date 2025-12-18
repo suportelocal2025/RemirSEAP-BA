@@ -2,11 +2,14 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h2><i class="bi bi-person-badge"></i> Gestão de Apenados</h2>
+        <h2 class="mb-0"><i class="bi bi-person-badge text-primary"></i> Gestão de Apenados</h2>
         <?php if ($unidade): ?>
-        <p class="text-muted mb-0">Unidade: <?= htmlspecialchars($unidade['nome']) ?></p>
+        <small class="text-muted">Unidade: <?= htmlspecialchars($unidade['nome']) ?></small>
         <?php endif; ?>
     </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoApenadoModal">
+        <i class="bi bi-plus-lg"></i> Novo Apenado
+    </button>
 </div>
 
 <ul class="nav nav-tabs mb-4" role="tablist">
@@ -22,82 +25,135 @@
     </li>
 </ul>
 
-<div class="d-flex justify-content-end mb-3">
-    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#novoApenadoModal">
-        <i class="bi bi-plus-lg"></i> Add Apenado
-    </button>
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 dashboard-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Total de Apenados</p>
+                        <h2 class="mb-0 fw-bold"><?= count($apenados) ?></h2>
+                    </div>
+                    <div class="dashboard-icon bg-primary-subtle">
+                        <i class="bi bi-people text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 dashboard-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Em Processo de Remissão</p>
+                        <h2 class="mb-0 fw-bold"><?= count(array_filter($apenados, fn($a) => ($a['total_remissoes'] ?? 0) > 0)) ?></h2>
+                    </div>
+                    <div class="dashboard-icon bg-info-subtle">
+                        <i class="bi bi-clock-history text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 dashboard-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Com 30+ Dias Remidos</p>
+                        <h2 class="mb-0 fw-bold"><?= count(array_filter($apenados, fn($a) => ($a['total_dias_remidos'] ?? 0) >= 30)) ?></h2>
+                    </div>
+                    <div class="dashboard-icon bg-success-subtle">
+                        <i class="bi bi-check-circle text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="card">
-    <div class="card-body">
+    <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-semibold"><i class="bi bi-list-ul text-primary me-2"></i>Lista de Apenados</h5>
+        <small class="text-muted"><?= count($apenados) ?> registro(s)</small>
+    </div>
+    <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
-                        <th>Matrícula</th>
+                        <th class="ps-3">Matrícula</th>
                         <th>Nome</th>
-                        <th>Status</th>
-                        <th>Dias Trabalhados</th>
-                        <th>Dias Remidos</th>
+                        <th class="text-center">Remissões</th>
+                        <th class="text-center">Dias/Horas</th>
+                        <th class="text-center">Dias Remidos</th>
                         <th>Unidade</th>
-                        <th width="180">Ações</th>
+                        <th class="text-center" style="width: 140px;">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($apenados)): ?>
-                    <tr><td colspan="7" class="text-center text-muted">Nenhum apenado cadastrado</td></tr>
-                    <?php else: ?>
-                    <?php 
-                    $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'];
-                    foreach ($apenados as $apenado): ?>
                     <tr>
-                        <td><span class="badge bg-secondary"><?= htmlspecialchars($apenado['matricula']) ?></span></td>
-                        <td><?= htmlspecialchars($apenado['nome']) ?></td>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                            <p class="mb-0 mt-2">Nenhum apenado cadastrado</p>
+                        </td>
+                    </tr>
+                    <?php else: ?>
+                    <?php foreach ($apenados as $apenado): ?>
+                    <tr>
+                        <td class="ps-3">
+                            <span class="badge bg-secondary rounded-pill"><?= htmlspecialchars($apenado['matricula']) ?></span>
+                        </td>
                         <td>
-                            <?php if (!empty($apenado['solicitacao_token'])): ?>
-                                <?php if ($apenado['solicitacao_status'] === 'pendente'): ?>
-                                <span class="badge bg-warning text-dark">
-                                    <i class="bi bi-hourglass-split"></i> Aguardando Parecer
-                                </span>
-                                <br><small class="text-muted"><?= htmlspecialchars($apenado['setor_solicitante_nome'] ?? '') ?></small>
-                                <br>
-                                <button type="button" class="btn btn-xs btn-outline-primary mt-1" 
-                                        onclick="copiarLink('<?= $baseUrl ?>/solicitacao/<?= $apenado['solicitacao_token'] ?>')">
-                                    <i class="bi bi-clipboard"></i> Copiar Link
-                                </button>
-                                <?php elseif ($apenado['solicitacao_status'] === 'favoravel'): ?>
-                                <span class="badge bg-success">
-                                    <i class="bi bi-check-circle"></i> Em Andamento
-                                </span>
-                                <?php else: ?>
-                                <span class="badge bg-danger">
-                                    <i class="bi bi-x-circle"></i> Não Favorável
-                                </span>
-                                <?php endif; ?>
+                            <a href="/gestor/apenados/detalhes/<?= $apenado['id'] ?>" class="text-decoration-none fw-medium">
+                                <?= htmlspecialchars($apenado['nome']) ?>
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <?php $totalRemissoes = $apenado['total_remissoes'] ?? 0; ?>
+                            <?php if ($totalRemissoes > 0): ?>
+                            <span class="badge bg-primary rounded-pill"><?= $totalRemissoes ?></span>
                             <?php else: ?>
-                                <span class="badge bg-secondary">-</span>
+                            <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
-                        <td><span class="badge bg-info"><?= $apenado['total_dias_trabalhados'] ?? 0 ?></span></td>
-                        <td>
+                        <td class="text-center">
+                            <?php $diasTrab = $apenado['total_dias_trabalhados'] ?? 0; ?>
+                            <?php if ($diasTrab > 0): ?>
+                            <span class="fw-medium"><?= $diasTrab ?></span>
+                            <?php else: ?>
+                            <span class="text-muted">0</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="text-center">
                             <?php 
                             $diasRemidos = $apenado['total_dias_remidos'] ?? 0;
-                            $badgeClass = $diasRemidos >= 30 ? 'bg-success' : 'bg-warning text-dark';
-                            ?>
-                            <span class="badge <?= $badgeClass ?>"><?= $diasRemidos ?></span>
+                            if ($diasRemidos >= 30): ?>
+                            <span class="badge bg-success rounded-pill px-3"><?= $diasRemidos ?></span>
+                            <?php elseif ($diasRemidos > 0): ?>
+                            <span class="badge bg-warning text-dark rounded-pill px-3"><?= $diasRemidos ?></span>
+                            <?php else: ?>
+                            <span class="text-muted">0</span>
+                            <?php endif; ?>
                         </td>
-                        <td><?= htmlspecialchars($apenado['unidade_nome'] ?? '-') ?></td>
                         <td>
-                            <a href="/gestor/apenados/detalhes/<?= $apenado['id'] ?>" class="btn btn-sm btn-outline-info" title="Detalhes">
-                                <i class="bi bi-eye"></i>
-                            </a>
-                            <a href="/gestor/apenados/editar/<?= $apenado['id'] ?>" class="btn btn-sm btn-outline-primary" title="Editar">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <a href="/gestor/apenados/excluir/<?= $apenado['id'] ?>" class="btn btn-sm btn-outline-danger" title="Excluir"
-                               onclick="return confirm('Tem certeza que deseja excluir este apenado?')">
-                                <i class="bi bi-trash"></i>
-                            </a>
+                            <small class="text-muted"><?= htmlspecialchars($apenado['unidade_nome'] ?? '-') ?></small>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a href="/gestor/apenados/detalhes/<?= $apenado['id'] ?>" class="btn btn-outline-primary" title="Ver detalhes">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="/gestor/apenados/editar/<?= $apenado['id'] ?>" class="btn btn-outline-secondary" title="Editar">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="/gestor/apenados/excluir/<?= $apenado['id'] ?>" class="btn btn-outline-danger" title="Excluir"
+                                   onclick="return confirm('Tem certeza que deseja excluir este apenado e todos os seus processos de remissão?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -108,47 +164,41 @@
     </div>
 </div>
 
-<!-- Modal Novo Apenado Simplificado -->
 <div class="modal fade" id="novoApenadoModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-person-plus"></i> Novo Apenado</h5>
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-semibold"><i class="bi bi-person-plus text-primary"></i> Novo Apenado</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="POST" action="/gestor/apenados/salvar-rapido">
                 <div class="modal-body">
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i>
-                        Cadastro inicial. O processo só será iniciado após o setor solicitante dar parecer favorável.
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Nome Completo <span class="text-danger">*</span></label>
+                        <input type="text" name="nome" class="form-control" placeholder="Digite o nome completo" required>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Nome Completo *</label>
-                        <input type="text" name="nome" class="form-control" required>
+                        <label class="form-label fw-medium">Matrícula / Prontuário <span class="text-danger">*</span></label>
+                        <input type="text" name="matricula" class="form-control" placeholder="Ex: 12345" required>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Matrícula / Prontuário *</label>
-                        <input type="text" name="matricula" class="form-control" required>
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Setor Solicitante *</label>
+                        <label class="form-label fw-medium">Setor Solicitante <span class="text-danger">*</span></label>
                         <select name="setor_solicitante_id" class="form-select" required>
-                            <option value="">Selecione o setor que solicitou</option>
+                            <option value="">Selecione o setor</option>
                             <?php 
                             $setoresLista = Setor::getSetores();
                             foreach ($setoresLista as $setorId => $setorNome): ?>
                             <option value="<?= $setorId ?>"><?= htmlspecialchars($setorNome) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <div class="form-text">O setor selecionado deverá dar parecer favorável para iniciar o processo.</div>
+                        <div class="form-text">O setor selecionado deverá dar parecer favorável.</div>
                     </div>
                     
                     <?php if (!$unidade): ?>
                     <div class="mb-3">
-                        <label class="form-label">Unidade Prisional</label>
+                        <label class="form-label fw-medium">Unidade Prisional</label>
                         <select name="unidade_id" class="form-select">
                             <?php 
                             $unidadeModel = new Unidade();
@@ -160,8 +210,8 @@
                     </div>
                     <?php endif; ?>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-check-lg"></i> Cadastrar
                     </button>
@@ -170,15 +220,5 @@
         </div>
     </div>
 </div>
-
-<script>
-function copiarLink(link) {
-    navigator.clipboard.writeText(link).then(function() {
-        alert('Link copiado para a área de transferência!');
-    }).catch(function() {
-        prompt('Copie o link:', link);
-    });
-}
-</script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

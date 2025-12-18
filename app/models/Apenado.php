@@ -10,35 +10,33 @@ class Apenado {
 
     public function findAll() {
         $stmt = $this->db->query("
-            SELECT a.*, u.nome as unidade_nome, s.nome as setor_solicitante_nome, sol.token as solicitacao_token, sol.status as solicitacao_status,
+            SELECT DISTINCT ON (a.id) a.*, u.nome as unidade_nome,
             (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
             (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / COALESCE(tr.dias_por_remissao, 3))), 0) 
              FROM apenado_remissao ar 
              LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
-             WHERE ar.apenado_id = a.id) as total_dias_remidos
+             WHERE ar.apenado_id = a.id) as total_dias_remidos,
+            (SELECT COUNT(*) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_remissoes
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
-            LEFT JOIN setores s ON a.setor_solicitante_id = s.id
-            LEFT JOIN solicitacoes sol ON sol.apenado_id = a.id
-            ORDER BY a.nome
+            ORDER BY a.id, a.nome
         ");
         return $stmt->fetchAll();
     }
 
     public function findByUnidade($unidadeId) {
         $stmt = $this->db->prepare("
-            SELECT a.*, u.nome as unidade_nome, s.nome as setor_solicitante_nome, sol.token as solicitacao_token, sol.status as solicitacao_status,
+            SELECT DISTINCT ON (a.id) a.*, u.nome as unidade_nome,
             (SELECT COALESCE(SUM(ar.dias_trabalhados), 0) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_dias_trabalhados,
             (SELECT COALESCE(SUM(FLOOR(ar.dias_trabalhados / COALESCE(tr.dias_por_remissao, 3))), 0) 
              FROM apenado_remissao ar 
              LEFT JOIN tipos_remissao tr ON ar.tipo_remissao_id = tr.id
-             WHERE ar.apenado_id = a.id) as total_dias_remidos
+             WHERE ar.apenado_id = a.id) as total_dias_remidos,
+            (SELECT COUNT(*) FROM apenado_remissao ar WHERE ar.apenado_id = a.id) as total_remissoes
             FROM apenados a 
             LEFT JOIN unidades u ON a.unidade_id = u.id 
-            LEFT JOIN setores s ON a.setor_solicitante_id = s.id
-            LEFT JOIN solicitacoes sol ON sol.apenado_id = a.id
             WHERE a.unidade_id = ?
-            ORDER BY a.nome
+            ORDER BY a.id, a.nome
         ");
         $stmt->execute([$unidadeId]);
         return $stmt->fetchAll();
