@@ -1,83 +1,99 @@
 <?php $pageTitle = 'Dashboard'; require __DIR__ . '/../layouts/header.php'; ?>
 
-<h2 class="mb-4"><i class="bi bi-graph-up"></i> Dashboard</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0"><i class="bi bi-graph-up text-primary"></i> Dashboard</h2>
+    <small class="text-muted">Visão geral do sistema</small>
+</div>
 
-<div class="row mb-4">
+<div class="row g-4 mb-4">
     <div class="col-md-4">
-        <div class="card bg-primary text-white">
+        <div class="card h-100 dashboard-card">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <h6 class="text-white-50">Unidades Ativas</h6>
-                        <h2 class="mb-0"><?= $totalUnidades ?></h2>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Unidades Ativas</p>
+                        <h2 class="mb-0 fw-bold"><?= $totalUnidades ?></h2>
                     </div>
-                    <i class="bi bi-building" style="font-size: 48px; opacity: 0.5;"></i>
+                    <div class="dashboard-icon bg-primary-subtle">
+                        <i class="bi bi-building text-primary"></i>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card bg-info text-white">
+        <div class="card h-100 dashboard-card">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <h6 class="text-white-50">Apenados em Remissão</h6>
-                        <h2 class="mb-0"><?= $totalApenados ?></h2>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Apenados em Remissão</p>
+                        <h2 class="mb-0 fw-bold"><?= $totalApenados ?></h2>
                     </div>
-                    <i class="bi bi-people" style="font-size: 48px; opacity: 0.5;"></i>
+                    <div class="dashboard-icon bg-info-subtle">
+                        <i class="bi bi-people text-info"></i>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card bg-success text-white">
+        <div class="card h-100 dashboard-card">
             <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <h6 class="text-white-50">Com 30+ Dias Remidos</h6>
-                        <h2 class="mb-0"><?= $apenadosMaior30 ?></h2>
+                        <p class="text-muted mb-1 small text-uppercase fw-semibold">Com 30+ Dias Remidos</p>
+                        <h2 class="mb-0 fw-bold"><?= $apenadosMaior30 ?></h2>
+                        <a href="/superintendente/relatorios" class="small text-decoration-none">
+                            Ver relatório <i class="bi bi-arrow-right"></i>
+                        </a>
                     </div>
-                    <i class="bi bi-check-circle" style="font-size: 48px; opacity: 0.5;"></i>
+                    <div class="dashboard-icon bg-success-subtle">
+                        <i class="bi bi-check-circle text-success"></i>
+                    </div>
                 </div>
-            </div>
-            <div class="card-footer bg-transparent border-0">
-                <a href="/superintendente/relatorios" class="text-white">
-                    <small>Ver relatório <i class="bi bi-arrow-right"></i></small>
-                </a>
             </div>
         </div>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header">
-        <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Apenados por Unidade</h5>
+    <div class="card-header bg-white border-bottom">
+        <h5 class="mb-0 fw-semibold"><i class="bi bi-bar-chart text-primary me-2"></i>Apenados por Unidade</h5>
     </div>
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
                         <th>Unidade</th>
-                        <th>Total de Apenados</th>
+                        <th class="text-center" style="width: 150px;">Total</th>
                         <th>Proporção</th>
                     </tr>
                 </thead>
                 <tbody>
+                    <?php if (empty($estatisticasPorUnidade)): ?>
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">Nenhum dado disponível</td>
+                    </tr>
+                    <?php else: ?>
                     <?php foreach ($estatisticasPorUnidade as $est): ?>
                     <tr>
-                        <td><?= htmlspecialchars($est['nome']) ?></td>
-                        <td><span class="badge bg-info"><?= $est['total'] ?></span></td>
+                        <td class="fw-medium"><?= htmlspecialchars($est['nome']) ?></td>
+                        <td class="text-center">
+                            <span class="badge bg-secondary rounded-pill px-3"><?= $est['total'] ?></span>
+                        </td>
                         <td>
-                            <div class="progress" style="height: 20px;">
-                                <?php $pct = $totalApenados > 0 ? ($est['total'] / $totalApenados) * 100 : 0; ?>
-                                <div class="progress-bar" style="width: <?= $pct ?>%">
-                                    <?= number_format($pct, 1) ?>%
+                            <?php $pct = $totalApenados > 0 ? ($est['total'] / $totalApenados) * 100 : 0; ?>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar bg-primary" style="width: <?= $pct ?>%"></div>
                                 </div>
+                                <span class="ms-2 small text-muted" style="min-width: 45px;"><?= number_format($pct, 1) ?>%</span>
                             </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
