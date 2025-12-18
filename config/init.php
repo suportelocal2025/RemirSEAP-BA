@@ -222,5 +222,5 @@ function createAdminUsers($db) {
     $stmt->execute(['Superintendente', 'super@sisremir.ba.gov.br', $superHash, 'superintendente']);
 }
 
-// Run on every request
-ensureDatabaseReady();
+// Only run database setup when manually triggered via setup_database.php
+// Do NOT run on every request to prevent data issues

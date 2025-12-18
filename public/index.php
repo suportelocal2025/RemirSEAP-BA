@@ -1,6 +1,6 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 ini_set('log_errors', 1);
 
 header('Cache-Control: no-cache, no-store, must-revalidate');
@@ -11,6 +11,9 @@ require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/init.php';
 require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../routes/web.php';
+
+// Safe database initialization (only runs once per deployment)
+ensureDatabaseReady();
 
 $method = $_SERVER['REQUEST_METHOD'];
 $uri = $_SERVER['REQUEST_URI'];
