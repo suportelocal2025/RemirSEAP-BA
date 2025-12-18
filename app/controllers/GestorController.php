@@ -219,9 +219,6 @@ class GestorController {
     }
 
     public function salvarRemissao() {
-        $remissaoModel = new ApenadoRemissao();
-        $formularioModel = new Formulario();
-        
         $apenadoId = $_POST['apenado_id'] ?? '';
         $tipoRemissaoId = $_POST['tipo_remissao_id'] ?? '';
 
@@ -231,22 +228,29 @@ class GestorController {
             exit;
         }
 
-        $data = [
-            'apenado_id' => $apenadoId,
-            'tipo_remissao_id' => $tipoRemissaoId,
-            'dias_trabalhados' => 0,
-            'data_inicio' => null,
-            'data_fim' => null
-        ];
+        try {
+            $remissaoModel = new ApenadoRemissao();
+            $formularioModel = new Formulario();
 
-        $id = $_POST['id'] ?? null;
-        if ($id) {
-            $remissaoModel->update($id, $data);
-            flash('success', 'Remissão atualizada com sucesso');
-        } else {
-            $novoId = $remissaoModel->create($data);
-            $formularioModel->createAllForRemissao($novoId);
-            flash('success', 'Processo de remissão iniciado. Aguardando parecer favorável do Diretor para iniciar contagem.');
+            $data = [
+                'apenado_id' => $apenadoId,
+                'tipo_remissao_id' => $tipoRemissaoId,
+                'dias_trabalhados' => 0,
+                'data_inicio' => null,
+                'data_fim' => null
+            ];
+
+            $id = $_POST['id'] ?? null;
+            if ($id) {
+                $remissaoModel->update($id, $data);
+                flash('success', 'Remissão atualizada com sucesso');
+            } else {
+                $novoId = $remissaoModel->create($data);
+                $formularioModel->createAllForRemissao($novoId);
+                flash('success', 'Processo de remissão iniciado. Aguardando parecer favorável do Diretor para iniciar contagem.');
+            }
+        } catch (Exception $e) {
+            flash('error', 'Erro ao salvar remissão: ' . $e->getMessage());
         }
 
         header('Location: /gestor/apenados/detalhes/' . $apenadoId);
