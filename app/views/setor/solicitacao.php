@@ -33,8 +33,8 @@
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <h6 class="text-muted">Dados do Apenado</h6>
-                        <p class="mb-1"><strong>Nome:</strong> <?= htmlspecialchars($solicitacao['apenado_nome']) ?></p>
-                        <p class="mb-1"><strong>Matricula:</strong> <?= htmlspecialchars($solicitacao['matricula']) ?></p>
+                        <p class="mb-1"><strong>Nome:</strong> <?= htmlspecialchars($solicitacao['apenado_nome'] ?? '-') ?></p>
+                        <p class="mb-1"><strong>Matricula:</strong> <?= htmlspecialchars($solicitacao['matricula'] ?? '-') ?></p>
                         <p class="mb-1"><strong>Unidade:</strong> <?= htmlspecialchars($solicitacao['unidade_nome'] ?? '-') ?></p>
                     </div>
                     <div class="col-md-6">
